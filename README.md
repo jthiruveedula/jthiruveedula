@@ -48,10 +48,23 @@ Eleven years, one city. It started with warehouses and roads, grew cloud towers,
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=0d1117&height=3" width="100%">
 
+### Featured — GenAI Quest
+
+**[GenAI Quest](https://github.com/jthiruveedula/GenAI-quest)** — a game-based guide to generative AI, from absolute beginner to very advanced. Every concept is a machine you operate: a real in-browser tokenizer, a sampling visualizer, chunking and retrieval benches, agent labs, and boss encounters built from broken production systems. Short lessons, graded challenges, primary sources — no account, no API key, works offline. The worlds on foundations, prompting, and embeddings & RAG are playable now.
+
+<p>
+  <a href="https://jthiruveedula.github.io/GenAI-quest/"><img src="https://img.shields.io/badge/Play%20it-live%20site-blue?style=flat-square" alt="Play GenAI Quest live"></a>
+  <a href="https://github.com/jthiruveedula/GenAI-quest"><img src="https://img.shields.io/badge/Code-GenAI--quest-24292f?style=flat-square" alt="GenAI Quest repository"></a>
+  <a href="https://github.com/jthiruveedula/GenAI-quest/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" alt="MIT license"></a>
+</p>
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0d1117&height=3" width="100%">
+
 ### Selected work
 
 | Project | What it does | Stack |
 |:--|:--|:--|
+| [**GenAI-quest**](https://github.com/jthiruveedula/GenAI-quest) | Game-based GenAI course — interactive labs, graded challenges, Gatekeeper bosses | React · TypeScript |
 | [**agentkit**](https://github.com/jthiruveedula/agentkit) | Portable, vendor-neutral agent foundation for Claude Code, Copilot, and Cursor | Python |
 | [**agent-memory-mcp**](https://github.com/jthiruveedula/agent-memory-mcp) | Self-improving agent memory MCP server with a knowledge graph | TypeScript · MCP |
 | [**dual-agent-platform**](https://github.com/jthiruveedula/dual-agent-platform) | Multi-agent orchestration for governed workflows with approval gates | LangGraph · Vertex AI |
