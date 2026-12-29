@@ -6,6 +6,7 @@ Sheet.text(), which measures real glyph widths and refuses to draw text that is
 too small or would run off the sheet.
 """
 import json
+import math
 import pathlib
 from html import escape
 
@@ -20,10 +21,30 @@ THEMES = {
     "dark": dict(bg="#0d1117", ink="#e8edf2", mid="#9aa7b4", line="#566473",
                  faint="#222b35", fill="#141b23", accent="#f0a848", accent_fill="#f0a848"),
 }
+# Scene colors, shared by every drawing: a bright day in light mode, the same place lit up
+# at night in dark mode. `live` always means data on the move. `cream` and `night` are the
+# text colors for deep and pale surfaces, and are the same in both themes.
+SCENE = {
+    "light": dict(sky_top="#3f9fc4", sky_mid="#a5dbdd", sky_low="#ffe3b0", sun="#ff8a5c", cloud="#fff6e6",
+                  far="#8cc3c9", hill="#5aa79b", leaf="#2f8068", ground="#24594f",
+                  strata1="#b5442f", strata2="#8e3350", strata3="#5f2c62", strata4="#3b2a66", strata5="#23204f",
+                  coral="#f0644a", marigold="#f7b030", teal="#17897f", blue="#2c6fbb", plum="#7b3f86",
+                  pink="#f49aa6", wall="#fff1d9", shade="#e3c9a4", glass="#bfe6ea", window="#2f5f86",
+                  live="#ffc83d"),
+    "dark": dict(sky_top="#14133d", sky_mid="#40246b", sky_low="#b8456d", sun="#ffe2a8", cloud="#5a3a80",
+                 far="#3a2a6b", hill="#2a2458", leaf="#1f6b63", ground="#17383f",
+                 strata1="#6b2742", strata2="#4f2356", strata3="#38205c", strata4="#251c52", strata5="#17163f",
+                 coral="#e8604f", marigold="#f2a634", teal="#1f9c93", blue="#3672c4", plum="#8a4a9c",
+                 pink="#e88aa3", wall="#3d3672", shade="#2a2656", glass="#ffd98a", window="#ffd166",
+                 live="#ffc83d"),
+}
+for _theme, _colors in SCENE.items():
+    THEMES[_theme].update(_colors, cream="#fff6e6", night="#1a1a40")
 WIDTHS = {"wide": 1200, "narrow": 600}
 # Smallest font size, in sheet units, that stays readable once GitHub scales it.
 MIN_SIZE = {"wide": 17, "narrow": 19}
 MARGIN = 8
+MIN_CONTRAST = 4.5
 
 
 def measure(text, size, face="body", spacing=0):
@@ -32,7 +53,18 @@ def measure(text, size, face="body", spacing=0):
     missing = [c for c in text if c not in adv]
     if missing:
         raise ValueError(f"glyphs not in font subset: {missing}")
-    return sum(adv[c] for c in text) * size + spacing * len(text)
+    # fsum: plain float sum() rounds differently from Python 3.12 on.
+    return math.fsum(adv[c] for c in text) * size + spacing * len(text)
+
+
+def contrast(a, b):
+    """WCAG contrast ratio of two #rrggbb colors."""
+    def luminance(color):
+        parts = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = (p / 12.92 if p <= .03928 else ((p + .055) / 1.055) ** 2.4 for p in parts)
+        return .2126 * r + .7152 * g + .0722 * b
+    high, low = sorted((luminance(a), luminance(b)), reverse=True)
+    return (high + .05) / (low + .05)
 
 
 class Sheet:
@@ -50,9 +82,26 @@ class Sheet:
         """Add CSS. All motion belongs here so the reduced-motion rule stops it."""
         self.css.append(css)
 
+    def gradient(self, name, stops, kind="linear", **attrs):
+        """Define a gradient from (offset, color, opacity) stops and return its fill value.
+
+        Linear gradients run top to bottom unless x1, y1, x2, y2 say otherwise.
+        """
+        if kind == "linear":
+            attrs = {"x1": 0, "y1": 0, "x2": 0, "y2": 1, **attrs}
+        given = "".join(f' {k}="{v}"' for k, v in attrs.items())
+        marks = "".join(f'<stop offset="{o}" stop-color="{self.c[c]}" stop-opacity="{a}"/>' for o, c, a in stops)
+        self.defs.append(f'<{kind}Gradient id="{name}"{given}>{marks}</{kind}Gradient>')
+        return f"url(#{name})"
+
     def text(self, x, y, s, size, face="body", color="ink", anchor="start",
-             spacing=0, cls="", halo=False):
-        """Draw one line of text, baseline at y. halo knocks out lines behind it."""
+             spacing=0, cls="", halo=False, on=None):
+        """Draw one line of text, baseline at y. halo knocks out lines behind it.
+
+        on names the color behind the text; too little contrast is refused.
+        """
+        if on and contrast(self.c[color], self.c[on]) < MIN_CONTRAST:
+            raise ValueError(f"{self.name}/{self.theme}: {s!r} in {color} is hard to read on {on}")
         if size < MIN_SIZE[self.layout]:
             raise ValueError(f"{self.name}/{self.layout}: {s!r} is {size}, min {MIN_SIZE[self.layout]}")
         w = measure(s, size, face, spacing)
@@ -64,7 +113,7 @@ class Sheet:
         if cls:
             attrs += f' class="{cls}"'
         if halo:
-            attrs += f' stroke="{self.c["bg"]}" stroke-width="6" stroke-linejoin="round" paint-order="stroke"'
+            attrs += f' stroke="{self.c[on or "bg"]}" stroke-width="6" stroke-linejoin="round" paint-order="stroke"'
         self.add(f'<text x="{x:g}" y="{y:g}" font-family="{face}" font-size="{size:g}" '
                  f'fill="{self.c[color]}" text-anchor="{anchor}"{attrs}>{escape(s)}</text>')
         return w

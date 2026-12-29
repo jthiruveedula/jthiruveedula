@@ -1,9 +1,13 @@
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/section-narrow-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/section-narrow-light.svg">
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/section-narrow-dark.svg">
+  <source media="(max-width: 767px)" srcset="assets/section-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/section-dark.svg">
-  <img src="assets/section-light.svg" width="100%" alt="Jagadeesh Thiruveedula, Forward Deployed AI Architect. A building in cross-section: a library for grounded retrieval, a vault room for private LLM apps and a gated workshop for safe agents. Below ground, streams, tanks, valves and piles feed data up into the rooms: eleven years of data engineering underneath.">
+  <img src="assets/section-light.svg" width="100%" alt="Jagadeesh Thiruveedula, Forward Deployed AI Architect. A colourful cutaway building against a city skyline: a library for grounded retrieval, a vault room for private LLM apps and a gated workshop for safe agents. Below ground, 1B+ records a day, a settling tank, a cost control valve and a 500 TB HIPAA archive feed data up into the rooms: eleven years of data engineering underneath.">
 </picture>
+
+<br>
+
+**Jagadeesh Thiruveedula** · Forward Deployed AI Architect · production RAG over **50M+** documents
 
 I embed with enterprise teams to take GenAI from demo to production — private LLM applications, retrieval systems with grounded citations, and agents that use tools safely under governance. Eleven years of data engineering underneath: the pipelines, migrations, and cost controls that make AI systems hold up once real traffic arrives.
 
@@ -11,15 +15,41 @@ I embed with enterprise teams to take GenAI from demo to production — private 
 
 Open to GenAI architecture reviews, consulting, and open-source collaboration.
 
-**50M+** documents behind production RAG · **95%** grounded answer accuracy · **$2M+** infrastructure cost saved
-
 ## Selected work
 
-- [**agentkit**](https://github.com/jthiruveedula/agentkit) · [Site](https://jthiruveedula.github.io/agentkit/)<br>One setup for agents, skills and hooks across Claude Code, Copilot, Cursor and Antigravity. *Python · TypeScript*
-- [**databricks-cross-cloud-migration**](https://github.com/jthiruveedula/databricks-cross-cloud-migration) · [Site](https://jthiruveedula.github.io/databricks-cross-cloud-migration/)<br>Runbooks for moving Databricks between Azure, AWS and GCP. *Astro · Python*
-- [**GenAI-quest**](https://github.com/jthiruveedula/GenAI-quest) · [Play](https://jthiruveedula.github.io/GenAI-quest/)<br>A browser game that teaches generative AI through interactive labs and boss puzzles. *React · TypeScript*
-- [**agent-memory-mcp**](https://github.com/jthiruveedula/agent-memory-mcp) · [Docs](https://jthiruveedula.github.io/agent-memory-mcp/)<br>MCP server that gives agents persistent memory and a knowledge graph, stored in SQLite. *TypeScript · MCP*
-- [**genai-data-platform**](https://github.com/jthiruveedula/genai-data-platform) · [Site](https://jthiruveedula.github.io/genai-data-platform/)<br>Course on building GenAI data platforms on AWS, Azure, GCP or open source. *Astro*
+<p>
+<a href="https://github.com/jthiruveedula/agentkit"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-agentkit-dark.svg">
+  <img src="assets/poster-agentkit-light.svg" width="400" alt="agentkit: a giant toolbox of tools feeding four work benches.">
+</picture></a>
+<a href="https://github.com/jthiruveedula/databricks-cross-cloud-migration"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-databricks-cross-cloud-migration-dark.svg">
+  <img src="assets/poster-databricks-cross-cloud-migration-light.svg" width="400" alt="databricks-cross-cloud-migration: a cable car carrying crates between three cloud islands.">
+</picture></a>
+<a href="https://github.com/jthiruveedula/GenAI-quest"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-genai-quest-dark.svg">
+  <img src="assets/poster-genai-quest-light.svg" width="400" alt="GenAI-quest: a small hero facing a horned boss in a castle gate.">
+</picture></a>
+<a href="https://github.com/jthiruveedula/agent-memory-mcp"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-agent-memory-mcp-dark.svg">
+  <img src="assets/poster-agent-memory-mcp-light.svg" width="400" alt="agent-memory-mcp: an archive cabinet whose drawers are joined by threads.">
+</picture></a>
+<a href="https://github.com/jthiruveedula/genai-data-platform"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-genai-data-platform-dark.svg">
+  <img src="assets/poster-genai-data-platform-light.svg" width="400" alt="genai-data-platform: a school building standing over large data pipes.">
+</picture></a>
+<a href="https://github.com/jthiruveedula/kids-memory-games"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-kids-memory-games-dark.svg">
+  <img src="assets/poster-kids-memory-games-light.svg" width="400" alt="kids-memory-games: a playground of giant memory cards, two turned to matching stars.">
+</picture></a>
+</p>
+
+- **[agentkit](https://github.com/jthiruveedula/agentkit)** · [Site](https://jthiruveedula.github.io/agentkit/)<br>One setup for agents, skills and hooks across Claude Code, Copilot, Cursor and Antigravity. *Python · TypeScript*
+- **[databricks-cross-cloud-migration](https://github.com/jthiruveedula/databricks-cross-cloud-migration)** · [Site](https://jthiruveedula.github.io/databricks-cross-cloud-migration/)<br>Runbooks for moving Databricks between Azure, AWS and GCP. *Astro · Python*
+- **[GenAI-quest](https://github.com/jthiruveedula/GenAI-quest)** · [Play](https://jthiruveedula.github.io/GenAI-quest/)<br>A browser game that teaches generative AI through interactive labs and boss puzzles. *React · TypeScript*
+- **[agent-memory-mcp](https://github.com/jthiruveedula/agent-memory-mcp)** · [Docs](https://jthiruveedula.github.io/agent-memory-mcp/)<br>MCP server that gives agents persistent memory and a knowledge graph, stored in SQLite. *TypeScript · MCP*
+- **[genai-data-platform](https://github.com/jthiruveedula/genai-data-platform)** · [Site](https://jthiruveedula.github.io/genai-data-platform/)<br>Course on building GenAI data platforms on AWS, Azure, GCP or open source. *Astro*
+- **[kids-memory-games](https://github.com/jthiruveedula/kids-memory-games)** · [Play](https://jthiruveedula.github.io/kids-memory-games/)<br>Calm memory, puzzle and car games for young children, ages 2 and up. No ads, no accounts, no tracking. *JavaScript*
 
 <details>
 <summary><b>More projects</b></summary>
@@ -29,38 +59,38 @@ Open to GenAI architecture reviews, consulting, and open-source collaboration.
 
 **Retrieval**: [rag-pipeline-gcp-vertexai](https://github.com/jthiruveedula/rag-pipeline-gcp-vertexai) · [vector-db-benchmarking-suite](https://github.com/jthiruveedula/vector-db-benchmarking-suite)
 
-**Learning and home**: [learning-bytes](https://github.com/jthiruveedula/learning-bytes) · [kids-memory-games](https://github.com/jthiruveedula/kids-memory-games) · [calm-home](https://github.com/jthiruveedula/calm-home)
+**Learning and home**: [learning-bytes](https://github.com/jthiruveedula/learning-bytes) · [calm-home](https://github.com/jthiruveedula/calm-home)
 
 </details>
 
 ## How I work
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/method-narrow-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/method-narrow-light.svg">
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/method-narrow-dark.svg">
+  <source media="(max-width: 767px)" srcset="assets/method-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/method-dark.svg">
-  <img src="assets/method-light.svg" width="100%" alt="How I work, as one small building in four stages. Embed: on-site with your team. Prototype: working demo in days. Evaluate: grounded accuracy, eval harness. Harden: governed, cost-controlled.">
+  <img src="assets/method-light.svg" width="100%" alt="How I work, as one small building in four stages along a hillside. Embed: on-site with your team. Prototype: working demo in days. Evaluate: grounded accuracy, eval harness. Harden: governed, cost-controlled.">
 </picture>
 
 ## The journey
 
 <a href="https://jthiruveedula.github.io/journey/">
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/street-narrow-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/street-narrow-light.svg">
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/street-narrow-dark.svg">
+  <source media="(max-width: 767px)" srcset="assets/street-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/street-dark.svg">
-  <img src="assets/street-light.svg" width="100%" alt="A street of five buildings, one per career era: warehouses for Data and ETL Engineer (2015–19), towers for Senior Data Engineer at Charles Schwab (2019–22), a hospital gaining a new crown for Lead Data Engineer at HCA Healthcare (2022–24), a bridge for Forward Deployed Data Architect at Definity and NRG Energy (2024–25), and a spire for Forward Deployed AI Architect at John Wiley &amp; Sons and UnitedHealth Group (2025 to now). One amber data line links them all.">
+  <img src="assets/street-light.svg" width="100%" alt="Career journey, 2015 to now, drawn as one city street from warehouses to a spire. Opens the 3D city.">
 </picture>
 </a>
 
 [Walk the whole city in 3D](https://jthiruveedula.github.io/journey/)
 
 - **Mid-2026 to now** · **UnitedHealth Group** · Forward Deployed AI Architect
-- **2025–26** · **John Wiley & Sons** · Forward Deployed AI Architect<br>RAG over 50M+ documents at 95% grounded accuracy; multi-turn support agent with 60% ticket deflection; patterns adopted by 3 programs.
+- **2025–26** · **John Wiley & Sons** · Forward Deployed AI Architect<br>RAG over 50M+ documents with grounded, cited answers; multi-turn support agent; patterns adopted by 3 programs.
 - **2024–25** · **Definity** · Forward Deployed Data Architect<br>Four-month mainframe migration to BigQuery and GCP: GenAI translation of COBOL to BigQuery + PySpark across 12 workstreams, with a semantic-fidelity eval harness.
-- **2024** · **NRG Energy** · Forward Deployed Data Architect<br>Directed AWS → GCP Databricks migration with near-zero downtime.
-- **2022–24** · **HCA Healthcare** · Lead Data Engineer<br>GenAI accelerators that cut delivery timelines 50%; 500 TB HIPAA migration to GCP.
-- **2019–22** · **Charles Schwab** · Senior Data Engineer<br>Multi-PB Hadoop/Teradata → GCP migration, $1M+ saved; 1B+ daily records with zero data loss.
+- **2024** · **NRG Energy** · Forward Deployed Data Architect<br>Directed AWS → GCP Databricks migration.
+- **2022–24** · **HCA Healthcare** · Lead Data Engineer<br>GenAI accelerators that shortened delivery timelines; 500 TB HIPAA migration to GCP.
+- **2019–22** · **Charles Schwab** · Senior Data Engineer<br>Multi-PB Hadoop/Teradata → GCP migration; 1B+ daily records.
 - **2015–19** · **DSO MCS Group, InnoMinds** · Data & ETL Engineer<br>Enterprise warehousing and reusable Talend frameworks.
 
 ## Now
@@ -75,7 +105,7 @@ Open to GenAI architecture reviews, consulting, and open-source collaboration.
 <summary><b>Models, retrieval, evaluation, data and delivery</b></summary>
 <br>
 
-**LLMs & agents** — Claude, Gemini, GPT-4o, Llama · LangGraph, Google ADK, MCP, A2A, DSPy<br>
+**LLMs & agents** — Claude, Gemini, GPT, Llama · LangGraph, Google ADK, MCP, A2A, DSPy<br>
 **Retrieval** — Vertex AI Vector Search, pgvector, Pinecone, Weaviate · hybrid search, reranking<br>
 **Evaluation** — RAGAS, LangSmith, Langfuse, Arize Phoenix, LLM-as-judge<br>
 **Data & cloud** — GCP (BigQuery, Dataflow, Pub/Sub), AWS, Databricks, Snowflake · Spark, Kafka, Airflow, dbt<br>
@@ -86,10 +116,10 @@ Open to GenAI architecture reviews, consulting, and open-source collaboration.
 ## The last year
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/terrain-narrow-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/terrain-narrow-light.svg">
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/terrain-narrow-dark.svg">
+  <source media="(max-width: 767px)" srcset="assets/terrain-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/terrain-dark.svg">
-  <img src="assets/terrain-light.svg" width="100%" alt="The last year of my GitHub contributions drawn as a surveyed landscape: weekly totals split into weekdays and weekends, a bar breaking the year down by weekday, the busiest week labelled, and the current week in amber.">
+  <img src="assets/terrain-light.svg" width="100%" alt="My last year on GitHub as a mountain range: 2,638 contributions, 1,720 on weekdays and 918 at the weekend. So far the week of 27 Dec has 88; the busiest week, from 12 Jul 2026, had 277.">
 </picture>
 
 <sub>B.Tech, JNTU Hyderabad · Advanced Certificate in Blockchain & DLT, IIIT Hyderabad · Featured in the Free Press Journal (2025)</sub>

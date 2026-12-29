@@ -30,7 +30,7 @@ jobs:
 
       - name: Commit if the drawing changed
         run: |
-          git add -- 'assets/terrain*.svg'
+          git add -- 'assets/terrain*.svg' README.md
           if git diff --cached --quiet; then
             echo "Drawing unchanged."
             exit 0
