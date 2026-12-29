@@ -39,6 +39,8 @@ def check_svg(path):
     css = re.sub(r"<!--.*?-->|/\*.*?\*/", "", text, flags=re.S)
     if not re.search(r"@media\s*\(\s*prefers-reduced-motion", css):
         yield "ignores prefers-reduced-motion"
+    if root.get("id") != "still" or "#still:target" not in css:
+        yield "has no #still version"
 
 
 def check_readme(path):
@@ -47,11 +49,22 @@ def check_readme(path):
     for ref in refs:
         if ref.startswith("http://"):
             yield f"uses plain http: {ref}"
-        elif not re.match(r"https://|mailto:|#", ref) and not (ROOT / ref).is_file():
+        elif not re.match(r"https://|mailto:|#", ref) and not (ROOT / ref.partition("#")[0]).is_file():
             yield f"points at a missing file: {ref}"
     for tag in re.findall(r"<img\b[^>]*>", text):
         if not re.search(r'alt="[^"]+"', tag):
             yield f"has an image without alt text: {tag[:80]}"
+    for picture in re.findall(r"<picture\b.*?</picture>", text, re.S):
+        sources = re.findall(r'<source media="([^"]*)" srcset="([^"]*)"', picture)
+        moving = {ref for media, ref in sources if "reduced-motion" not in media}
+        moving |= set(re.findall(r'<img src="([^"]*)"', picture))
+        still = {ref for media, ref in sources if "reduced-motion" in media}
+        for ref in sorted(moving):
+            if ref + "#still" not in still:
+                yield f"has no still version for reduced motion: {ref}"
+        order = ["reduced-motion" not in media for media, _ in sources]
+        if order != sorted(order):  # a browser takes the first source that matches
+            yield f"lists a moving source before a still one: {sources[0][1]}"
     images = re.findall(r'<(?:img|source)\b[^>]*?\bsrc(?:set)?="((?:https?:)?//[^"]+)"', text)
     images += re.findall(r"!\[[^\]]*\]\(((?:https?:)?//[^)\s]+)", text)
     for ref in images:

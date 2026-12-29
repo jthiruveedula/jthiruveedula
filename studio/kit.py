@@ -21,21 +21,22 @@ THEMES = {
     "dark": dict(bg="#0d1117", ink="#e8edf2", mid="#9aa7b4", line="#566473",
                  faint="#222b35", fill="#141b23", accent="#f0a848", accent_fill="#f0a848"),
 }
-# Scene colors, shared by every drawing: a bright day in light mode, the same place lit up
-# at night in dark mode. `live` always means data on the move. `cream` and `night` are the
-# text colors for deep and pale surfaces, and are the same in both themes.
+# Scene colors, shared by every drawing: a pale, quiet day in light mode and a slate night in
+# dark mode. Most of a scene is neutral, with teal in support and coral as a small accent.
+# `live` is the brightest color, kept for data on the move, so the motion is what the eye finds.
+# `cream` and `night` are the text colors for deep and pale surfaces, the same in both themes.
 SCENE = {
-    "light": dict(sky_top="#3f9fc4", sky_mid="#a5dbdd", sky_low="#ffe3b0", sun="#ff8a5c", cloud="#fff6e6",
-                  far="#8cc3c9", hill="#5aa79b", leaf="#2f8068", ground="#24594f",
-                  strata1="#b5442f", strata2="#8e3350", strata3="#5f2c62", strata4="#3b2a66", strata5="#23204f",
-                  coral="#f0644a", marigold="#f7b030", teal="#17897f", blue="#2c6fbb", plum="#7b3f86",
-                  pink="#f49aa6", wall="#fff1d9", shade="#e3c9a4", glass="#bfe6ea", window="#2f5f86",
-                  live="#ffc83d"),
-    "dark": dict(sky_top="#14133d", sky_mid="#40246b", sky_low="#b8456d", sun="#ffe2a8", cloud="#5a3a80",
-                 far="#3a2a6b", hill="#2a2458", leaf="#1f6b63", ground="#17383f",
-                 strata1="#6b2742", strata2="#4f2356", strata3="#38205c", strata4="#251c52", strata5="#17163f",
-                 coral="#e8604f", marigold="#f2a634", teal="#1f9c93", blue="#3672c4", plum="#8a4a9c",
-                 pink="#e88aa3", wall="#3d3672", shade="#2a2656", glass="#ffd98a", window="#ffd166",
+    "light": dict(sky_top="#d3e3ea", sky_mid="#e6eff0", sky_low="#f8f0e0", sun="#f5d2ae", cloud="#ffffff",
+                  far="#c6d6dc", hill="#a8bfc6", leaf="#64897f", ground="#334d55",
+                  strata1="#4b5e70", strata2="#405165", strata3="#354459", strata4="#2a374c", strata5="#202b40",
+                  coral="#d9705a", marigold="#dcbf92", teal="#2c7a77", blue="#4d6f90", plum="#5b6681",
+                  pink="#dcbcae", wall="#fbf6ec", shade="#dcd3c3", glass="#d6e6ea", window="#40607a",
+                  live="#ffc22e"),
+    "dark": dict(sky_top="#0f1a2a", sky_mid="#172839", sky_low="#26404f", sun="#f0e3c4", cloud="#26394c",
+                 far="#1e3042", hill="#182737", leaf="#2f5c59", ground="#152830",
+                 strata1="#25364a", strata2="#1f2d40", strata3="#192536", strata4="#141e2d", strata5="#101826",
+                 coral="#d9745f", marigold="#b99b6c", teal="#3a9a92", blue="#4a7097", plum="#4b5876",
+                 pink="#bb948c", wall="#2d3f54", shade="#202f42", glass="#dcbd82", window="#e2c07e",
                  live="#ffc83d"),
 }
 for _theme, _colors in SCENE.items():
@@ -122,9 +123,11 @@ class Sheet:
         fonts = "".join(
             f'@font-face{{font-family:{f};src:url(data:font/woff2;base64,{FONTS[f]["woff2"]}) format("woff2")}}'
             for f in sorted(self.faces))
-        calm = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+        # Safari ignores the media query inside <img>, so README asks for file.svg#still instead.
+        calm = ("@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+                "#still:target *{animation:none!important}")
         return (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" '
+            f'<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" '
             f'width="{self.w}" height="{self.h}" role="img" aria-labelledby="t d">'
             f'<title id="t">{escape(self.title)}</title><desc id="d">{escape(self.desc)}</desc>'
             f'<style>{fonts}{"".join(self.css)}{calm}</style><defs>{"".join(self.defs)}</defs>'
