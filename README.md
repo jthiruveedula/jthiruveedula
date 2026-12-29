@@ -1,101 +1,79 @@
-<img src="assets/hero-animated.svg" width="100%" alt="Jagadeesh Thiruveedula — Forward Deployed AI Engineer">
-
-<p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&duration=3000&pause=800&color=E6C07A&center=true&vCenter=true&width=900&lines=I+embed+with+enterprise+teams+to+take+GenAI+from+demo+to+production;Private+LLM+apps+%C2%B7+grounded+retrieval+%C2%B7+safe+agents;Eleven+years+of+data+engineering+underneath" alt="typing">
-</p>
-
-<p>
-  <a href="https://jthiruveedula.github.io"><img src="https://img.shields.io/badge/Portfolio-jthiruveedula.github.io-24292f?style=flat-square" alt="Portfolio"></a>
-  <a href="https://linkedin.com/in/jagadeesh-thiruveedula"><img src="https://img.shields.io/badge/LinkedIn-jagadeesh--thiruveedula-0a66c2?style=flat-square" alt="LinkedIn"></a>
-  <a href="mailto:jagadeeshthiruveedula77@gmail.com"><img src="https://img.shields.io/badge/Email-get_in_touch-57606a?style=flat-square" alt="Email"></a>
-</p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/section-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/section-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/section-dark.svg">
+  <img src="assets/section-light.svg" width="100%" alt="Jagadeesh Thiruveedula, Forward Deployed AI Architect. A building in cross-section: a library for grounded retrieval, a vault room for private LLM apps and a gated workshop for safe agents. Below ground, streams, tanks, valves and piles feed data up into the rooms: eleven years of data engineering underneath.">
+</picture>
 
 I embed with enterprise teams to take GenAI from demo to production — private LLM applications, retrieval systems with grounded citations, and agents that use tools safely under governance. Eleven years of data engineering underneath: the pipelines, migrations, and cost controls that make AI systems hold up once real traffic arrives.
 
-| **50M+** | **95%** | **1B+/day** | **500+ TiB** | **$2M+** |
-|:--|:--|:--|:--|:--|
-| documents behind production RAG | grounded answer accuracy | events streamed at 99.9% uptime | migrated to cloud | infrastructure cost saved |
+**[Portfolio](https://jthiruveedula.github.io)** · **[LinkedIn](https://linkedin.com/in/jagadeesh-thiruveedula)** · **[Email](mailto:jagadeeshthiruveedula77@gmail.com)**
 
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0d1117&height=3" width="100%">
+Open to GenAI architecture reviews, consulting, and open-source collaboration.
 
-### The journey
+**50M+** documents behind production RAG · **95%** grounded answer accuracy · **$2M+** infrastructure cost saved
 
-Eleven years, one city. It started with warehouses and roads, grew cloud towers, and now has an AI spire that every district feeds into.
+## Selected work
 
-<a href="https://jthiruveedula.github.io/journey/">
-<img src="assets/journey-3d.svg" width="100%" alt="Career as a city: warehouses in 2015, cloud towers by 2019, GenAI crowns in 2022, bridges to customers in 2024, and a central AI spire in 2026">
-</a>
-
-<a href="https://jthiruveedula.github.io/journey/">
-<img src="assets/journey-live.gif" width="100%" alt="Scroll-through of the live 3D journey: the city rises from warehouses to cloud towers, GenAI crowns, bridges and a central AI spire as dusk turns to night">
-</a>
-
-<p align="right"><a href="https://jthiruveedula.github.io/journey/"><b>Walk through the city in 3D →</b></a></p>
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0d1117&height=3" width="100%">
-
-### How I work
-
-<img src="assets/flow-animated.svg" width="100%" alt="Embed, prototype, evaluate, harden">
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0d1117&height=3" width="100%">
-
-### Now
-
-- **Agent infrastructure** — MCP servers, multi-agent orchestration on Google ADK, A2A agents with eval harnesses and human-in-the-loop controls.
-- **Portable agent tooling** — vendor-neutral foundations that work across Claude Code, Copilot, and Cursor.
-- **Side project** — AI-generated options and equity signals.
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0d1117&height=3" width="100%">
-
-### Selected work
-
-| Project | What it does | Stack |
-|:--|:--|:--|
-| [**agentkit**](https://github.com/jthiruveedula/agentkit) | Portable, vendor-neutral agent foundation for Claude Code, Copilot, and Cursor | Python |
-| [**agent-memory-mcp**](https://github.com/jthiruveedula/agent-memory-mcp) | Self-improving agent memory MCP server with a knowledge graph | TypeScript · MCP |
-| [**dual-agent-platform**](https://github.com/jthiruveedula/dual-agent-platform) | Multi-agent orchestration for governed workflows with approval gates | LangGraph · Vertex AI |
-| [**openclaw-gemma-pro**](https://github.com/jthiruveedula/openclaw-gemma-pro) | Private agent runtime — local Gemma, guardrails, fallback routing | Gemma · Ollama |
-| [**rag-pipeline-gcp-vertexai**](https://github.com/jthiruveedula/rag-pipeline-gcp-vertexai) | Cloud-native enterprise RAG with grounded answers | Vertex AI · BigQuery |
-| [**llmops-evaluation-framework**](https://github.com/jthiruveedula/llmops-evaluation-framework) | Automated eval, A/B testing, prompt versioning, drift detection | MLflow · LangSmith |
-| [**LLM-SQL-Agent**](https://github.com/jthiruveedula/LLM-SQL-Agent) | Agent for Snowflake → BigQuery dialect migration with lineage validation | SQLGlot · LLMs |
-| [**genai-data-platform**](https://github.com/jthiruveedula/genai-data-platform) | Multi-cloud and open-source learning suite for GenAI data platforms | Astro |
-| [**intraday-ops-intelligence**](https://github.com/jthiruveedula/intraday-ops-intelligence) | Intraday operations intelligence | Python |
+- [**agentkit**](https://github.com/jthiruveedula/agentkit) · [Site](https://jthiruveedula.github.io/agentkit/)<br>One setup for agents, skills and hooks across Claude Code, Copilot, Cursor and Antigravity. *Python · TypeScript*
+- [**databricks-cross-cloud-migration**](https://github.com/jthiruveedula/databricks-cross-cloud-migration) · [Site](https://jthiruveedula.github.io/databricks-cross-cloud-migration/)<br>Runbooks for moving Databricks between Azure, AWS and GCP. *Astro · Python*
+- [**GenAI-quest**](https://github.com/jthiruveedula/GenAI-quest) · [Play](https://jthiruveedula.github.io/GenAI-quest/)<br>A browser game that teaches generative AI through interactive labs and boss puzzles. *React · TypeScript*
+- [**agent-memory-mcp**](https://github.com/jthiruveedula/agent-memory-mcp) · [Docs](https://jthiruveedula.github.io/agent-memory-mcp/)<br>MCP server that gives agents persistent memory and a knowledge graph, stored in SQLite. *TypeScript · MCP*
+- [**genai-data-platform**](https://github.com/jthiruveedula/genai-data-platform) · [Site](https://jthiruveedula.github.io/genai-data-platform/)<br>Course on building GenAI data platforms on AWS, Azure, GCP or open source. *Astro*
 
 <details>
 <summary><b>More projects</b></summary>
 <br>
 
-**RAG & knowledge** — [multimodal-rag-pipeline](https://github.com/jthiruveedula/multimodal-rag-pipeline) · [policy-sop-assistant](https://github.com/jthiruveedula/policy-sop-assistant) · [gdrive-rag-assistant](https://github.com/jthiruveedula/gdrive-rag-assistant) · [RAG-BigQuery-Chatbot](https://github.com/jthiruveedula/RAG-BigQuery-Chatbot) · [vector-db-benchmarking-suite](https://github.com/jthiruveedula/vector-db-benchmarking-suite)
+**Migration and data**: [snowflake-to-bigquery-migration-toolkit](https://github.com/jthiruveedula/snowflake-to-bigquery-migration-toolkit) · [LLM-SQL-Agent](https://github.com/jthiruveedula/LLM-SQL-Agent) · [data-lakehouse-modern-stack](https://github.com/jthiruveedula/data-lakehouse-modern-stack)
 
-**Agents for data** — [agentic-data-quality-guardian](https://github.com/jthiruveedula/agentic-data-quality-guardian) · [bigquery-cost-optimizer-agent](https://github.com/jthiruveedula/bigquery-cost-optimizer-agent) · [data-quality-ai-monitor](https://github.com/jthiruveedula/data-quality-ai-monitor) · [GenAI-DataPipeline-Orchestrator](https://github.com/jthiruveedula/GenAI-DataPipeline-Orchestrator) · [genai-powered-etl-codegen](https://github.com/jthiruveedula/genai-powered-etl-codegen)
+**Retrieval**: [rag-pipeline-gcp-vertexai](https://github.com/jthiruveedula/rag-pipeline-gcp-vertexai) · [vector-db-benchmarking-suite](https://github.com/jthiruveedula/vector-db-benchmarking-suite)
 
-**Platform & migration** — [databricks-cross-cloud-migration](https://github.com/jthiruveedula/databricks-cross-cloud-migration) · [snowflake-to-bigquery-migration-toolkit](https://github.com/jthiruveedula/snowflake-to-bigquery-migration-toolkit) · [real-time-llm-streaming-platform](https://github.com/jthiruveedula/real-time-llm-streaming-platform) · [gcp-dataproc-optimization-suite](https://github.com/jthiruveedula/gcp-dataproc-optimization-suite) · [llmops-mlflow-vertexai](https://github.com/jthiruveedula/llmops-mlflow-vertexai)
+**Learning and home**: [learning-bytes](https://github.com/jthiruveedula/learning-bytes) · [kids-memory-games](https://github.com/jthiruveedula/kids-memory-games) · [calm-home](https://github.com/jthiruveedula/calm-home)
 
 </details>
+
+## How I work
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/method-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/method-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/method-dark.svg">
+  <img src="assets/method-light.svg" width="100%" alt="How I work, as one small building in four stages. Embed: on-site with your team. Prototype: working demo in days. Evaluate: grounded accuracy, eval harness. Harden: governed, cost-controlled.">
+</picture>
+
+## The journey
+
+<a href="https://jthiruveedula.github.io/journey/">
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/street-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/street-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/street-dark.svg">
+  <img src="assets/street-light.svg" width="100%" alt="A street of five buildings, one per career era: warehouses for Data and ETL Engineer (2015–19), towers for Senior Data Engineer at Charles Schwab (2019–22), a hospital gaining a new crown for Lead Data Engineer at HCA Healthcare (2022–24), a bridge for Forward Deployed Data Architect at Definity and NRG Energy (2024–25), and a spire for Forward Deployed AI Architect at John Wiley &amp; Sons and UnitedHealth Group (2025 to now). One amber data line links them all.">
+</picture>
+</a>
+
+[Walk the whole city in 3D](https://jthiruveedula.github.io/journey/)
+
+- **Mid-2026 to now** · **UnitedHealth Group** · Forward Deployed AI Architect
+- **2025–26** · **John Wiley & Sons** · Forward Deployed AI Architect<br>RAG over 50M+ documents at 95% grounded accuracy; multi-turn support agent with 60% ticket deflection; patterns adopted by 3 programs.
+- **2024–25** · **Definity** · Forward Deployed Data Architect<br>Four-month mainframe migration to BigQuery and GCP: GenAI translation of COBOL to BigQuery + PySpark across 12 workstreams, with a semantic-fidelity eval harness.
+- **2024** · **NRG Energy** · Forward Deployed Data Architect<br>Directed AWS → GCP Databricks migration with near-zero downtime.
+- **2022–24** · **HCA Healthcare** · Lead Data Engineer<br>GenAI accelerators that cut delivery timelines 50%; 500 TB HIPAA migration to GCP.
+- **2019–22** · **Charles Schwab** · Senior Data Engineer<br>Multi-PB Hadoop/Teradata → GCP migration, $1M+ saved; 1B+ daily records with zero data loss.
+- **2015–19** · **DSO MCS Group, InnoMinds** · Data & ETL Engineer<br>Enterprise warehousing and reusable Talend frameworks.
+
+## Now
+
+- **Agent infrastructure** — MCP servers, multi-agent orchestration on Google ADK, A2A agents with eval harnesses and human-in-the-loop controls.
+- **Portable agent tooling** — vendor-neutral foundations that work across Claude Code, Copilot, and Cursor.
+- **Side project** — AI-generated options and equity signals.
+
+## Toolkit
 
 <details>
-<summary><b>Experience in detail</b></summary>
+<summary><b>Models, retrieval, evaluation, data and delivery</b></summary>
 <br>
-
-<img src="assets/arc-animated.svg" width="100%" alt="Career arc: ETL developer in 2015 to forward deployed AI architect in 2026">
-
-| | Role | Highlights |
-|:--|:--|:--|
-| **2026** | Forward Deployed AI Architect · *John Wiley & Sons* | RAG over 50M+ documents at 95% grounded accuracy; multi-turn support agent with 60% ticket deflection; patterns adopted by 3 programs |
-| **2024** | Forward Deployed Data Architect · *Definity* | GenAI translation of COBOL to BigQuery + PySpark across 12 workstreams, with a semantic-fidelity eval harness |
-| **2024** | Forward Deployed Data Architect · *NRG Energy* | Directed AWS → GCP Databricks migration with near-zero downtime |
-| **2022–24** | Lead Data Engineer · *HCA Healthcare* | GenAI accelerators that cut delivery timelines 50%; 100+ TB HIPAA migration to GCP |
-| **2019–22** | Senior Data Engineer · *Charles Schwab* | Multi-PB Hadoop/Teradata → GCP migration, $1M+ saved; 1B+ daily records with zero data loss |
-| **2015–19** | Data & ETL Engineer · *DSO MCS Group, InnoMinds* | Enterprise warehousing and reusable Talend frameworks |
-
-</details>
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0d1117&height=3" width="100%">
-
-### Toolkit
-
-<img src="assets/orbit-skills.svg" width="100%" alt="Toolkit orbit: AI stack at the center with LLM and agent tools in orbit">
 
 **LLMs & agents** — Claude, Gemini, GPT-4o, Llama · LangGraph, Google ADK, MCP, A2A, DSPy<br>
 **Retrieval** — Vertex AI Vector Search, pgvector, Pinecone, Weaviate · hybrid search, reranking<br>
@@ -103,26 +81,15 @@ Eleven years, one city. It started with warehouses and roads, grew cloud towers,
 **Data & cloud** — GCP (BigQuery, Dataflow, Pub/Sub), AWS, Databricks, Snowflake · Spark, Kafka, Airflow, dbt<br>
 **Delivery** — Python, SQL, Terraform, Docker, Kubernetes, GitHub Actions · VPC-SC, CMEK, HIPAA / SOC 2
 
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0d1117&height=3" width="100%">
+</details>
 
-### Stats
-
-<p>
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=jthiruveedula&theme=github_dark" alt="GitHub stats">
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=jthiruveedula&background=0d1117&ring=ffb46b&fire=c2452f&currStreakLabel=e6c07a&sideLabels=c9d1d9&currStreakNum=f5efe2&sideNums=c9d1d9&dates=6b7a86" alt="GitHub streak">
-</p>
-<p>
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=jthiruveedula&theme=github_dark" alt="Top languages">
-</p>
-
-<img src="./profile-3d-contrib/profile-night-rainbow.svg" width="100%" alt="3D contribution graph">
+## The last year
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./dist/github-snake-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./dist/github-snake.svg">
-  <img src="./dist/github-snake.svg" width="100%" alt="Contribution snake">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/terrain-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/terrain-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/terrain-dark.svg">
+  <img src="assets/terrain-light.svg" width="100%" alt="The last year of my GitHub contributions drawn as a surveyed landscape: weekly totals split into weekdays and weekends, a bar breaking the year down by weekday, the busiest week labelled, and the current week in amber.">
 </picture>
 
----
-
-<sub>B.Tech, JNTU Hyderabad · Advanced Certificate in Blockchain & DLT, IIIT Hyderabad · Featured in the Free Press Journal (2025) · Open to GenAI architecture reviews, consulting, and open-source collaboration.</sub>
+<sub>B.Tech, JNTU Hyderabad · Advanced Certificate in Blockchain & DLT, IIIT Hyderabad · Featured in the Free Press Journal (2025)</sub>

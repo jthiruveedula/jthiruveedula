@@ -1,0 +1,32 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Drawings match their source
+        run: |
+          for drawing in section street method; do
+            python3 -B "studio/$drawing.py"
+          done
+          git diff --exit-code --stat -- assets
+
+      - name: README and drawings are sound
+        run: python3 -B studio/check.py
