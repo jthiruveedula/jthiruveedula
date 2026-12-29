@@ -1,8 +1,12 @@
 <picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/section-narrow-dark.svg#still">
+  <source media="(max-width: 767px) and (prefers-reduced-motion: reduce)" srcset="assets/section-narrow-light.svg#still">
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/section-dark.svg#still">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/section-light.svg#still">
   <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/section-narrow-dark.svg">
   <source media="(max-width: 767px)" srcset="assets/section-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/section-dark.svg">
-  <img src="assets/section-light.svg" width="100%" alt="Jagadeesh Thiruveedula, Forward Deployed AI Architect. A colourful cutaway building against a city skyline: a library for grounded retrieval, a vault room for private LLM apps and a gated workshop for safe agents. Below ground, 1B+ records a day, a settling tank, a cost control valve and a 500 TB HIPAA archive feed data up into the rooms: eleven years of data engineering underneath.">
+  <img src="assets/section-light.svg" width="100%" alt="Jagadeesh Thiruveedula, Forward Deployed AI Architect. A cutaway building against a city skyline: a library for grounded retrieval, a vault room for private LLM apps and a gated workshop for safe agents. Below ground, 1B+ records a day, a settling tank, a cost control valve and a 500 TB HIPAA archive feed data up into the rooms: eleven years of data engineering underneath.">
 </picture>
 
 <br>
@@ -18,32 +22,16 @@ Open to GenAI architecture reviews, consulting, and open-source collaboration.
 ## Selected work
 
 <p>
-<a href="https://github.com/jthiruveedula/agentkit"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-agentkit-dark.svg">
-  <img src="assets/poster-agentkit-light.svg" width="400" alt="agentkit: a giant toolbox of tools feeding four work benches.">
-</picture></a>
-<a href="https://github.com/jthiruveedula/databricks-cross-cloud-migration"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-databricks-cross-cloud-migration-dark.svg">
-  <img src="assets/poster-databricks-cross-cloud-migration-light.svg" width="400" alt="databricks-cross-cloud-migration: a cable car carrying crates between three cloud islands.">
-</picture></a>
-<a href="https://github.com/jthiruveedula/GenAI-quest"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-genai-quest-dark.svg">
-  <img src="assets/poster-genai-quest-light.svg" width="400" alt="GenAI-quest: a small hero facing a horned boss in a castle gate.">
-</picture></a>
-<a href="https://github.com/jthiruveedula/agent-memory-mcp"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-agent-memory-mcp-dark.svg">
-  <img src="assets/poster-agent-memory-mcp-light.svg" width="400" alt="agent-memory-mcp: an archive cabinet whose drawers are joined by threads.">
-</picture></a>
-<a href="https://github.com/jthiruveedula/genai-data-platform"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-genai-data-platform-dark.svg">
-  <img src="assets/poster-genai-data-platform-light.svg" width="400" alt="genai-data-platform: a school building standing over large data pipes.">
-</picture></a>
-<a href="https://github.com/jthiruveedula/kids-memory-games"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/poster-kids-memory-games-dark.svg">
-  <img src="assets/poster-kids-memory-games-light.svg" width="400" alt="kids-memory-games: a playground of giant memory cards, two turned to matching stars.">
-</picture></a>
+<a href="https://github.com/jthiruveedula/learning-bytes"><picture><source media="(max-width: 767px) and (prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/poster-learning-bytes-dark.svg#still"><source media="(max-width: 767px) and (prefers-reduced-motion: reduce)" srcset="assets/poster-learning-bytes-light.svg#still"><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/poster-learning-bytes-wide-dark.svg#still"><source media="(prefers-reduced-motion: reduce)" srcset="assets/poster-learning-bytes-wide-light.svg#still"><source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/poster-learning-bytes-dark.svg"><source media="(max-width: 767px)" srcset="assets/poster-learning-bytes-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/poster-learning-bytes-wide-dark.svg"><img src="assets/poster-learning-bytes-wide-light.svg" width="840" alt="learning-bytes: an open-air learning lab where a visitor works a lever on a giant cutaway machine, with data storage at one end and a small AI helper at the other."></picture></a>
+<a href="https://github.com/jthiruveedula/agentkit"><picture><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/poster-agentkit-dark.svg#still"><source media="(prefers-reduced-motion: reduce)" srcset="assets/poster-agentkit-light.svg#still"><source media="(prefers-color-scheme: dark)" srcset="assets/poster-agentkit-dark.svg"><img src="assets/poster-agentkit-light.svg" width="418" alt="agentkit: a giant toolbox of tools feeding four work benches."></picture></a>
+<a href="https://github.com/jthiruveedula/databricks-cross-cloud-migration"><picture><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/poster-databricks-cross-cloud-migration-dark.svg#still"><source media="(prefers-reduced-motion: reduce)" srcset="assets/poster-databricks-cross-cloud-migration-light.svg#still"><source media="(prefers-color-scheme: dark)" srcset="assets/poster-databricks-cross-cloud-migration-dark.svg"><img src="assets/poster-databricks-cross-cloud-migration-light.svg" width="418" alt="databricks-cross-cloud-migration: a cable car carrying crates between three cloud islands."></picture></a>
+<a href="https://github.com/jthiruveedula/GenAI-quest"><picture><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/poster-genai-quest-dark.svg#still"><source media="(prefers-reduced-motion: reduce)" srcset="assets/poster-genai-quest-light.svg#still"><source media="(prefers-color-scheme: dark)" srcset="assets/poster-genai-quest-dark.svg"><img src="assets/poster-genai-quest-light.svg" width="418" alt="GenAI-quest: a small hero facing a horned boss in a castle gate."></picture></a>
+<a href="https://github.com/jthiruveedula/agent-memory-mcp"><picture><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/poster-agent-memory-mcp-dark.svg#still"><source media="(prefers-reduced-motion: reduce)" srcset="assets/poster-agent-memory-mcp-light.svg#still"><source media="(prefers-color-scheme: dark)" srcset="assets/poster-agent-memory-mcp-dark.svg"><img src="assets/poster-agent-memory-mcp-light.svg" width="418" alt="agent-memory-mcp: an archive cabinet whose drawers are joined by threads."></picture></a>
+<a href="https://github.com/jthiruveedula/genai-data-platform"><picture><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/poster-genai-data-platform-dark.svg#still"><source media="(prefers-reduced-motion: reduce)" srcset="assets/poster-genai-data-platform-light.svg#still"><source media="(prefers-color-scheme: dark)" srcset="assets/poster-genai-data-platform-dark.svg"><img src="assets/poster-genai-data-platform-light.svg" width="418" alt="genai-data-platform: a school building standing over large data pipes."></picture></a>
+<a href="https://github.com/jthiruveedula/kids-memory-games"><picture><source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/poster-kids-memory-games-dark.svg#still"><source media="(prefers-reduced-motion: reduce)" srcset="assets/poster-kids-memory-games-light.svg#still"><source media="(prefers-color-scheme: dark)" srcset="assets/poster-kids-memory-games-dark.svg"><img src="assets/poster-kids-memory-games-light.svg" width="418" alt="kids-memory-games: a playground of giant memory cards, two turned to matching stars."></picture></a>
 </p>
 
+- **[learning-bytes](https://github.com/jthiruveedula/learning-bytes)** · [Start the course](https://jthiruveedula.github.io/learning-bytes/)<br>Free interactive course on how data and AI platforms work inside, from storage to GenAI. Break each simulator, then fix it. *HTML*
 - **[agentkit](https://github.com/jthiruveedula/agentkit)** · [Site](https://jthiruveedula.github.io/agentkit/)<br>One setup for agents, skills and hooks across Claude Code, Copilot, Cursor and Antigravity. *Python · TypeScript*
 - **[databricks-cross-cloud-migration](https://github.com/jthiruveedula/databricks-cross-cloud-migration)** · [Site](https://jthiruveedula.github.io/databricks-cross-cloud-migration/)<br>Runbooks for moving Databricks between Azure, AWS and GCP. *Astro · Python*
 - **[GenAI-quest](https://github.com/jthiruveedula/GenAI-quest)** · [Play](https://jthiruveedula.github.io/GenAI-quest/)<br>A browser game that teaches generative AI through interactive labs and boss puzzles. *React · TypeScript*
@@ -59,13 +47,17 @@ Open to GenAI architecture reviews, consulting, and open-source collaboration.
 
 **Retrieval**: [rag-pipeline-gcp-vertexai](https://github.com/jthiruveedula/rag-pipeline-gcp-vertexai) · [vector-db-benchmarking-suite](https://github.com/jthiruveedula/vector-db-benchmarking-suite)
 
-**Learning and home**: [learning-bytes](https://github.com/jthiruveedula/learning-bytes) · [calm-home](https://github.com/jthiruveedula/calm-home)
+**Home**: [calm-home](https://github.com/jthiruveedula/calm-home)
 
 </details>
 
 ## How I work
 
 <picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/method-narrow-dark.svg#still">
+  <source media="(max-width: 767px) and (prefers-reduced-motion: reduce)" srcset="assets/method-narrow-light.svg#still">
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/method-dark.svg#still">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/method-light.svg#still">
   <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/method-narrow-dark.svg">
   <source media="(max-width: 767px)" srcset="assets/method-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/method-dark.svg">
@@ -76,6 +68,10 @@ Open to GenAI architecture reviews, consulting, and open-source collaboration.
 
 <a href="https://jthiruveedula.github.io/journey/">
 <picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/street-narrow-dark.svg#still">
+  <source media="(max-width: 767px) and (prefers-reduced-motion: reduce)" srcset="assets/street-narrow-light.svg#still">
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/street-dark.svg#still">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/street-light.svg#still">
   <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/street-narrow-dark.svg">
   <source media="(max-width: 767px)" srcset="assets/street-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/street-dark.svg">
@@ -116,10 +112,16 @@ Open to GenAI architecture reviews, consulting, and open-source collaboration.
 ## The last year
 
 <picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/terrain-narrow-dark.svg#still">
+  <source media="(max-width: 767px) and (prefers-reduced-motion: reduce)" srcset="assets/terrain-narrow-light.svg#still">
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/terrain-dark.svg#still">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/terrain-light.svg#still">
   <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/terrain-narrow-dark.svg">
   <source media="(max-width: 767px)" srcset="assets/terrain-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/terrain-dark.svg">
-  <img src="assets/terrain-light.svg" width="100%" alt="My last year on GitHub as a mountain range: 2,640 contributions, 1,723 on weekdays and 917 at the weekend. So far the week of 27 Dec has 90; the busiest week, from 12 Jul 2026, had 277.">
+  <img src="assets/terrain-light.svg" width="100%" alt="My last year on GitHub as a mountain range: 2,656 contributions, 1,738 on weekdays and 918 at the weekend. So far the week of 27 Dec has 104; the busiest week, from 12 Jul 2026, had 277.">
 </picture>
+
+<br>
 
 <sub>B.Tech, JNTU Hyderabad · Advanced Certificate in Blockchain & DLT, IIIT Hyderabad · Featured in the Free Press Journal (2025)</sub>

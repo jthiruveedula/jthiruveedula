@@ -1,9 +1,11 @@
-"""The career as one city panorama: five employers, five colour characters.
+"""The career as one city panorama: five employers, one quiet family of buildings.
 
 Each building is drawn in its own coordinates (x to the right, y negative going up,
 ground at y = 0) so the wide street and the narrow climb share the same drawings.
 Time of day drifts along the street, from the earliest light at 2015 to the latest
 at the spire.
+One yellow pulse runs the data main from 2015 to today, lighting each building as it
+passes; the hospital crane works alongside.
 """
 import random
 
@@ -11,7 +13,11 @@ from kit import Sheet, build
 
 DEPTH = 22  # the data main runs this far below every ground line
 CORNER = 14
-NIGHT_TINT = .34  # how far walls fall back after dark, so lit windows carry the picture
+NIGHT_TINT = .18  # how far walls fall back after dark, so lit windows carry the picture
+START, ARRIVE, LEAVE = 3, 80, 94  # per cent of a cycle: pulse sets off, reaches the top, fades
+# Middle and height of each building in its own coordinates, for the light that blooms behind it.
+MIDDLE = {"warehouses": 108, "towers": 105, "hospital": 105, "bridge": 115, "spire": 100}
+HEIGHTS = {"warehouses": 110, "towers": 200, "hospital": 190, "bridge": 170, "spire": 300}
 
 ERAS = (
     ("warehouses", "2015–19", ("Data & ETL Engineer",), "DSO MCS Group, InnoMinds"),
@@ -20,15 +26,19 @@ ERAS = (
     ("bridge", "2024–25", ("Forward Deployed", "Data Architect"), "Definity · NRG Energy"),
     ("spire", "2025–now", ("Forward Deployed", "AI Architect"), "UnitedHealth Group\nJohn Wiley & Sons"),
 )
-KEY = {"warehouses": "coral", "towers": "blue", "hospital": "teal", "bridge": "marigold", "spire": "pink"}
+KEY = {"warehouses": "coral", "towers": "teal", "hospital": "teal", "bridge": "marigold", "spire": "coral"}
 
 
 class Pen:
     """Flat colour shapes first, fine line on top."""
 
-    def __init__(self, c, dark, seed=0):
-        self.c, self.dark, self.out = c, dark, []
+    def __init__(self, c, dark, seed=0, stop=""):
+        self.c, self.dark, self.stop, self.out = c, dark, stop, []
         self.rng = random.Random(seed)
+
+    def tone(self, light, dark):
+        """The same part of a building in its day and its night neutral."""
+        return dark if self.dark else light
 
     def flat(self, d, color, op=1):
         alpha = f' fill-opacity="{op:g}"' if op < 1 else ""
@@ -45,34 +55,34 @@ class Pen:
         if tint and self.dark:
             self.flat(d, "night", NIGHT_TINT)
         if w:
-            self.line(d, "night", w, .85)
+            self.line(d, "night", w, .7)
 
     def rect(self, x, y, width, height, color, op=1):
         self.flat(box(x, y, width, height), color, op)
 
     def block(self, x, y, width, height, color, w=1.4):
-        """A solid with a lit left edge and a shaded right flank."""
+        """A solid with a shaded right flank."""
         self.solid(box(x, y, width, height), color, 0)
-        self.rect(x, y, width * .14, height, "cream", .1 if self.dark else .28)
-        self.rect(x + width * .7, y, width * .3, height, "night", .24)
-        self.line(box(x, y, width, height), "night", w, .85)
+        self.rect(x + width * .7, y, width * .3, height, "night", .18)
+        self.line(box(x, y, width, height), "night", w, .7)
 
     def disc(self, x, y, r, color, op=1):
         alpha = f' fill-opacity="{op:g}"' if op < 1 else ""
         self.out.append(f'<circle cx="{x:g}" cy="{y:g}" r="{r:g}" fill="{self.c[color]}"{alpha}/>')
 
+    def lights_up(self, draw):
+        """Whatever draw() adds switches on when the pulse reaches this building."""
+        self.out.append(f'<g class="on-{self.stop}">')
+        draw()
+        self.out.append("</g>")
+
     def windows(self, cells, lit=.55):
-        """Glazing: reflections by day; by night a seeded share of rooms switched on."""
-        groups = {}
-        for x, y, width, height in cells:
-            r = self.rng.random()
-            if self.dark:
-                key = ("window", 1) if r < lit else ("window", .45) if r < lit + .14 else ("night", .6)
-            else:
-                key = ("glass", .95) if r < .24 else ("window", .9) if r < .72 else ("window", .62)
-            groups[key] = groups.get(key, "") + box(x, y, width, height)
-        for (color, op), d in sorted(groups.items()):
-            self.flat(d, color, op)
+        """Dark glazing, then the rooms that switch on as the pulse passes."""
+        rest = "".join(box(*cell) for cell in cells)
+        self.flat(rest, *self.tone(("window", .55), ("night", .5)))
+        on = "".join(box(*cell) for cell in cells if self.rng.random() < lit)
+        if on:
+            self.lights_up(lambda: self.flat(on, self.tone("live", "window")))
 
 
 def box(x, y, width, height):
@@ -83,178 +93,105 @@ def grid(x, y, cols, rows, dx, dy, width, height):
     return [(x + i * dx, y + j * dy, width, height) for j in range(rows) for i in range(cols)]
 
 
-# ---------- 2015: brick warehouses with a water tank ----------
+# ---------- 2015: warehouses with a water tank ----------
 
 def sawtooth_shed(p, width, wall, rise, teeth):
     span = width / teeth
     for i in range(teeth):
         left = span * i
-        p.solid(f"M{left:g} {-wall}V{-wall - rise}L{left + span:g} {-wall}Z", "strata2")
-        p.windows([(left + 2.5, -wall - rise + 8, 6, rise - 11)], .8)
-        p.line(f"M{left + 3:g} {-wall - rise + 3}L{left + span - 4:g} {-wall - 2}", "pink", 1.6, .8)
-    p.block(0, -wall, width, wall, "coral")
-    courses = "".join(f"M{3 + (y % 2) * 6} {-y * 5}h{width - 12}" for y in range(2, wall // 5))
-    p.line(courses, "night", .8, .22)
-    p.rect(-2, -wall - 3, width + 4, 4, "cream", .75)
+        p.solid(f"M{left:g} {-wall}V{-wall - rise}L{left + span:g} {-wall}Z", p.tone("strata1", "blue"))
+        p.windows([(left + 2.5, -wall - rise + 8, 7, rise - 11)], 1)
+    p.block(0, -wall, width, wall, p.tone("shade", "wall"))
 
 
-def dock_door(p, x, open_door):
-    p.rect(x - 3, -40, 32, 40, "cream", .7)
-    if open_door:
-        p.solid(box(x, -37, 26, 29), "night", 1, tint=False)
-        p.rect(x + 2, -35, 22, 27, "window", .75 if p.dark else .15)
-        p.solid(box(x + 5, -18, 9, 10), "marigold", 1)
-        p.solid(box(x + 14, -22, 9, 14), "shade", 1)
-    else:
-        p.solid(box(x, -37, 26, 29), "teal")
-        p.line("".join(f"M{x + 2} {-y}h22" for y in range(12, 36, 5)), "night", .9, .5)
+def dock_door(p, x):
+    p.solid(box(x, -36, 26, 28), "coral", 1)
 
 
 def water_tank(p, x):
-    p.line(f"M{x + 6} -66L{x} 0M{x + 32} -66L{x + 38} 0", "night", 3)
-    p.line(f"M{x + 4} -46L{x + 36} -23M{x + 34} -46L{x + 2} -23M{x + 2} -23L{x + 37} 0"
-           f"M{x + 36} -23L{x + 1} 0M{x + 3} -46h32M{x + 1.5} -23h35", "night", 1.2, .9)
-    p.block(x + 1, -94, 36, 29, "marigold")
-    p.line(f"M{x + 1} -85h36M{x + 1} -74h36", "night", 1, .55)
-    p.line("".join(f"M{x + i} -93v27" for i in range(8, 36, 8)), "night", .7, .3)
+    steel = p.tone("night", "hill")
+    p.line(f"M{x + 6} -66L{x} 0M{x + 32} -66L{x + 38} 0M{x + 4} -46L{x + 36} -23M{x + 34} -46L{x + 2} -23",
+           steel if not p.dark else "cream", 2.5, 1 if not p.dark else .4)
+    p.block(x + 1, -94, 36, 29, p.tone("hill", "blue"))
     p.solid(f"M{x - 2} -94L{x + 19} -110L{x + 40} -94Z", "strata1")
-    p.line(f"M{x + 19} -110v-9", "night", 2)
     if p.dark:
-        p.flat(f"M{x + 19} -63L{x + 2} 0H{x + 36}Z", "window", .2)
-        p.disc(x + 19, -62, 2.8, "window")
-        p.flat(box(x + 2, -93, 12, 27), "window", .34)
-        p.line(f"M{x - 2} -94L{x + 19} -110L{x + 40} -94M{x + 1} -94v29h36v-29M{x + 6} -65L{x} 0"
-               f"M{x + 32} -65L{x + 38} 0", "window", 1.5, .85)
-
-
-def conveyor(p):
-    """Extract at the hopper, carry it up, load it into the shed."""
-    p.line("M150 -20L146 0M166 -20L170 0", "night", 2)
-    p.line("M141 -43V0", "night", 1.6)
-    p.solid("M146 -34H172L164 -18H152Z", "marigold")
-    p.solid("M129 -61L158 -41L154 -34L126 -53Z", "shade")
-    for x, y in ((132, -58), (141, -52), (150, -46)):
-        p.solid(f"M{x} {y - 5}l7 4l-3 4l-7 -4Z", "strata2", .8)
-    if p.dark:
-        p.flat("M146 -34H172L164 -18H152Z", "window", .3)
-        p.line("M129 -61L158 -41M146 -34H172L164 -18H152Z", "window", 1.5, .9)
-        p.disc(174, -37, 2.5, "window")
-
-
-def cat(p, x, y):
-    p.flat(f"M{x - 5} {y}q-1 -10 5 -10l-1 -5l3 3h3l3 -3l-1 7q1 8 -3 8Z", "night")
-    p.line(f"M{x + 5} {y - 2}q8 1 6 -8", "night", 2)
+        p.line(f"M{x - 2} -94L{x + 19} -110L{x + 40} -94M{x + 1} -94v29h36v-29", "cream", 1.5, .45)
 
 
 def warehouses(p):
     water_tank(p, 180)
     sawtooth_shed(p, 130, 50, 28, 4)
-    p.line("M6 -44V0M45 -44V0M85 -44V0M124 -44V0", "cream", 2.5, .5)
-    for i, x in enumerate((12, 52, 92)):
-        dock_door(p, x, i == 1)
-    p.solid(box(2, -8, 128, 8), "shade")
-    conveyor(p)
-    cat(p, 69, -77)
+    p.windows(grid(13, -46, 8, 1, 14, 0, 9, 6), .9)
+    for x in (12, 52, 92):
+        dock_door(p, x)
+    p.solid(box(2, -8, 128, 8), "strata1")
 
 
 # ---------- 2019: three blue glass towers, linked ----------
 
 def curtain_tower(p, x, width, height, bays, color):
     p.block(x, -height, width, height, color)
-    step, floors = width / bays, int((height - 32) // 10)
-    cells = grid(x + 2, -height + 11, bays, floors, step, 10, step - 3.5, 7)
-    p.windows(cells, .45)
-    p.line(f"M{x + 3} {-height + 70}L{x + width * .62:g} {-height + 9}", "cream", 5, .12 if p.dark else .3)
-    p.rect(x + width * .7, -height, width * .3, height, "night", .18)
-    p.rect(x, -height * .6 - 4, width, 8, "cream", .55)
-    p.rect(x - 2, -height - 2, width + 4, 6, "cream", .9)
-    p.line(f"M{x + 1} -22h{width - 2}", "night", 1.6)
-    p.line("".join(f"M{x + step * i:g} -22V0" for i in range(1, bays)), "cream", 2, .7)
+    step, floors = width / bays, int((height - 32) // 16)
+    p.windows(grid(x + 3, -height + 11, bays, floors, step, 16, step - 5, 9), .5)
+    p.rect(x - 2, -height - 2, width + 4, 6, p.tone("wall", "hill"), p.tone(1, .9))
 
 
 def sky_link(p, x, y, width):
-    p.block(x, y, width, 12, "marigold")
-    p.windows(grid(x + 2, y + 3, 2, 1, 5, 0, 3, 6), .9)
+    p.block(x, y, width, 12, "teal")
 
 
 def towers(p):
-    curtain_tower(p, 6, 54, 132, 5, "teal")
-    curtain_tower(p, 72, 66, 180, 6, "blue")
-    curtain_tower(p, 150, 54, 154, 5, "teal")
+    curtain_tower(p, 6, 54, 132, 4, "blue")
+    curtain_tower(p, 72, 66, 180, 5, "plum")
+    curtain_tower(p, 150, 54, 154, 4, "blue")
     sky_link(p, 60, -104, 12)
     sky_link(p, 138, -124, 12)
-    p.block(83, -194, 44, 13, "blue")
-    p.solid("M93 -194L105 -206L117 -194Z", "marigold")
-    p.line("M105 -206v-12", "night", 2)
-    for x, top in ((12, 132), (34, 132), (156, 154), (178, 154)):
-        p.solid(f"M{x} {-top - 2}v-8h18v8Z", "shade", 1)
-    p.solid(box(88, -16, 34, 4), "marigold", 1)
-    p.rect(98, -12, 14, 12, "cream", .85)
+    p.block(83, -194, 44, 13, "plum")
+    p.solid("M93 -194L105 -206L117 -194Z", "blue")
+    p.line("M105 -206v-12", p.tone("night", "blue"), 2)
 
 
-# ---------- 2022: the hospital, its new crown, a helicopter and a crane ----------
+# ---------- 2022: the hospital, its new crown and a working crane ----------
 
 def hospital_slab(p):
-    p.block(34, -126, 122, 126, "wall")
+    p.block(34, -126, 122, 126, p.tone("wall", "blue"))
     for floor in range(5):
         y = -117 + floor * 19
-        p.rect(38, y - 1, 114, 11, "teal")
-        p.windows([(x, y + 1, 8, 7) for x in range(41, 146, 11)], .6)
-    p.block(86, -126, 20, 126, "cream" if not p.dark else "wall")
+        p.windows([(x, y, 10, 9) for x in range(41, 146, 15)], .6)
+    p.block(84, -126, 24, 126, p.tone("shade", "wall"))
     p.solid("M92 -118h8v7h7v8h-7v7h-8v-7h-7v-8h7Z", "teal", 1, tint=False)
-    p.rect(91, -20, 10, 20, "window", .9)
-    p.rect(30, -131, 132, 6, "teal")
-    p.line(box(30, -131, 132, 6), "night", 1)
-
-
-def helicopter(p, x, y):
-    p.line(f"M{x - 13} {y + 10}h24M{x - 6} {y + 4}v6M{x + 5} {y + 4}v6", "night", 1.6)
-    p.line(f"M{x + 10} {y - 4}L{x + 31} {y - 8}", "coral", 3.5)
-    p.line(f"M{x + 31} {y - 15}v13", "night", 2)
-    p.solid(f"M{x - 17} {y - 1}q1 -10 14 -10q14 0 15 9q-3 7 -14 7q-13 1 -15 -6Z", "coral", 1, tint=False)
-    p.flat(f"M{x - 15} {y - 2}q2 -7 10 -7v8Z", "glass")
-    p.line(f"M{x - 2} {y - 11}v-5M{x - 25} {y - 16}h47", "night", 1.8)
+    p.rect(90, -22, 12, 22, "night", .7)
+    p.rect(30, -131, 132, 6, p.tone("hill", "wall"))
 
 
 def low_wing(p):
-    """The lower wing: helicopter deck on the roof, ambulance bay underneath."""
-    p.block(156, -58, 60, 58, "shade")
-    p.windows(grid(161, -50, 5, 1, 10.5, 0, 8, 8) + grid(161, -37, 5, 1, 10.5, 0, 8, 8), .6)
-    p.line("M166 -58v-9M206 -58v-9", "night", 2)
-    p.solid(box(152, -71, 68, 5), "teal")
-    helicopter(p, 184, -81)
-    p.rect(152, -26, 70, 5, "coral")
-    p.solid("M177 -5V-19H198L208 -12H213V-5Z", "cream", 1.2, tint=False)
-    p.flat("M197 -17V-12H205Z", "window")
-    p.rect(178, -11, 34, 3, "coral")
-    p.flat("M185 -17h3v3h3v3h-3v3h-3v-3h-3v-3h3Z", "teal")
-    for x in (186, 206):
-        p.disc(x, -4, 4, "night")
-        p.disc(x, -4, 1.4, "cream")
-    p.line("M219 -22V0", "night", 2)
+    """The lower wing, with the helicopter deck on its roof."""
+    p.block(156, -58, 60, 58, p.tone("shade", "wall"))
+    p.windows(grid(162, -48, 4, 2, 13, 17, 9, 9), .6)
+    p.line("M166 -58v-9M206 -58v-9", p.tone("night", "blue"), 2)
+    p.solid(box(152, -71, 68, 5), p.tone("hill", "blue"))
 
 
 def new_crown(p):
     """Steel still going up, one bay already clad."""
-    posts = (40, 64, 88, 112, 136, 164)
-    braces = "".join(f"M{a} -131L{b} -148L{a} -164" for a, b in zip(posts[2:], posts[3:]))
-    p.line(braces, "marigold", 1.3)
-    p.line("".join(f"M{x} -131V-166" for x in posts) + "M40 -148H164M40 -164H164", "coral", 3)
-    p.block(40, -164, 48, 33, "teal")
-    p.windows(grid(44, -159, 6, 2, 7, 13, 4.5, 9), .5)
+    p.line("".join(f"M{x} -131V-164" for x in (40, 64, 88, 112, 136, 164)) + "M40 -164H164",
+           p.tone("strata1", "blue"), 3)
+    p.block(40, -158, 72, 27, p.tone("hill", "wall"))
+    p.windows(grid(45, -152, 5, 1, 13, 0, 8, 13), .6)
 
 
 def tower_crane(p):
-    zig = "M8 0" + "".join(f"L{22 if i % 2 else 8} {-14 * i}" for i in range(1, 15))
-    p.line("M8 0V-196M22 0V-196" + zig, "marigold", 2.2)
-    jib = "M22 -189" + "".join(f"L{x} {-196 if i % 2 == 0 else -189}"
-                               for i, x in enumerate(range(30, 160, 8)))
-    p.line("M15 -214L118 -196M15 -214L-8 -196", "night", .9, .8)
-    p.line("M-10 -196H170M-10 -189H158L170 -196M8 -196L15 -214L22 -196" + jib, "marigold", 2.2)
+    steel = p.tone("strata1", "blue")
+    zig = "M8 0" + "".join(f"L{22 if i % 2 else 8} {-28 * i}" for i in range(1, 8))
+    p.line("M8 0V-196M22 0V-196" + zig, steel, 2.4)
+    p.line("M15 -214L118 -196M15 -214L-8 -196", steel, 1.2)
+    p.line("M-10 -196H170M-10 -189H170V-196M8 -196L15 -214L22 -196", steel, 2.4)
     p.solid(box(-10, -189, 14, 12), "strata2")
-    p.block(21, -189, 12, 11, "coral")
-    p.line("M138 -189v7M126 -176L138 -182L150 -176", "night", 1.2)
-    p.block(122, -176, 32, 10, "teal")
+    p.block(21, -189, 12, 11, p.tone("shade", "wall"))
+    p.out.append('<g class="hoist">')
+    p.line("M140 -189v8M128 -168L140 -181L152 -168", p.tone("night", "cream"), 1.4)
+    p.block(122, -180, 36, 13, "teal")
+    p.out.append("</g>")
 
 
 def hospital(p):
@@ -267,59 +204,27 @@ def hospital(p):
 # ---------- 2024: the bridge ----------
 
 def bridge(p):
-    fan = "".join(f"M115 {-160 + i * 13}L{115 - r} -16M115 {-160 + i * 13}L{115 + r} -16"
-                  for i, r in enumerate((110, 90, 68, 46, 24)))
-    p.line(fan, "cream" if p.dark else "strata2", 1.4, .95)
-    p.solid("M104 -8L110 -170H120L126 -8Z", "coral")
-    p.flat("M115 -170H120L126 -8H115Z", "night", .25)
-    p.flat("M113 -140h4l2 72h-8Z", "night", .5)
-    p.line("M108 -56h14", "marigold", 4)
-    p.solid("M108 -170h14l-3 -8h-8Z", "marigold")
-    p.disc(115, -181, 3, "coral")
+    fan = "".join(f"M115 {-160 + i * 16}L{115 - r} -16M115 {-160 + i * 16}L{115 + r} -16"
+                  for i, r in enumerate((110, 82, 54, 28)))
+    p.line(fan, p.tone("strata1", "blue"), 1.6)
+    p.lights_up(lambda: p.line(fan, p.tone("live", "window"), 2.2))
+    p.solid("M104 -8L110 -170H120L126 -8Z", p.tone("shade", "blue"))
+    p.flat("M115 -170H120L126 -8H115Z", "night", .2)
+    p.solid("M108 -170h14l-3 -9h-8Z", "marigold", tint=False)
     if p.dark:
-        p.flat("M96 -18L111 -150L112 -18ZM134 -18L119 -150L118 -18Z", "window", .22)
-        p.line("M104 -18L110 -170H120L126 -18", "window", 1.5, .9)
-    p.solid(box(-2, -16, 234, 10), "coral")
-    p.line("M-2 -22H232" + "".join(f"M{x} -16v-6" for x in range(4, 232, 9)), "night", 1, .8)
-    car(p, 42, "marigold")
-    car(p, 168, "teal")
-    if p.dark:
-        for x in range(8, 232, 24):
-            p.disc(x, -24, 1.8, "window")
-
-
-def car(p, x, color):
-    p.solid(f"M{x} -18v-5h4l4 -5h9l4 5h4v5Z", color, 1, tint=False)
-    p.disc(x + 6, -18, 2.4, "night")
-    p.disc(x + 19, -18, 2.4, "night")
-
-
-def houseboat(p, x, y):
-    p.solid(f"M{x} {y}h38l-6 8h-27Z", "strata1", 1)
-    p.block(x + 6, y - 11, 17, 11, "marigold", 1)
-    p.windows([(x + 9, y - 8, 4, 5), (x + 16, y - 8, 4, 5)], .9)
-    p.line(f"M{x + 34} {y}v-13L{x + 23} {y - 11}", "cream", .9)
-    for i, color in enumerate(("pink", "cream")):
-        p.flat(box(x + 24 + i * 5, y - 11, 3.5, 6), color)
+        p.line("M104 -18L110 -170H120L126 -18", "cream", 1.5, .45)
+    p.solid(box(-2, -16, 234, 10), p.tone("strata2", "wall"))
+    p.lights_up(lambda: [p.disc(x, -22, 3.2, p.tone("live", "window")) for x in range(8, 232, 24)])
 
 
 def river(p):
-    """The crossing: banks, water, a pier and a houseboat with washing out."""
-    basin = "M30 0H200Q190 44 158 48H72Q40 44 30 0Z"
-    p.flat(basin, "strata2")
+    """The crossing: banks, water and a pier."""
+    p.flat("M30 0H200Q190 44 158 48H72Q40 44 30 0Z", "strata2")
     water = "M33 9q10 -4 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0l4 0Q188 44 158 48H72Q42 44 33 9Z"
     p.flat(water, "blue")
     if p.dark:
         p.flat(water, "night", .4)
-    ripples = "".join(f"M{x} {y}q4 -3 8 0t8 0" for x, y in
-                      ((52, 30), (70, 43), (142, 40), (164, 31), (84, 33), (150, 24)))
-    p.line(ripples, "glass", 1.3, .7)
-    if p.dark:
-        p.line("M112 38h10M108 43h16M113 47h8", "window", 1.6, .7)
-    p.solid("M108 -6L105 36H127L122 -6Z", "shade")
-    p.solid(box(99, 34, 34, 7), "coral")
-    houseboat(p, 52, 36)
-    p.line("".join(f"M{x} -6v{DEPTH}" for x in (46, 70, 94, 142, 166, 190)), "night", 1, .7)
+    p.solid("M108 -6L105 36H127L122 -6Z", p.tone("shade", "wall"))
 
 
 # ---------- 2025 to now: the spire ----------
@@ -331,35 +236,34 @@ TIP = 302
 
 def diagrid(p, half, low, high):
     """One storey of crossed bracing on each face either side of the core."""
-    rows = max(1, round((high - low) / 31))
+    rows = max(1, round((high - low) / 46))
     rise = (high - low) / rows
     d = ""
     for row in range(rows):
         a, b = -(low + row * rise), -(low + (row + 1) * rise)
         for near, far in ((SPIRE_X - half, SPIRE_X - 7), (SPIRE_X + 7, SPIRE_X + half)):
             d += f"M{near:g} {a:g}L{far:g} {b:g}M{far:g} {a:g}L{near:g} {b:g}"
-        d += f"M{SPIRE_X - half:g} {b:g}h{half * 2:g}"
-    p.line(d, "pink", 1.4, .95)
+    p.line(d, "pink", 1.2, .45)
 
 
 def tier(p, half, low, high):
     x, height = SPIRE_X - half, high - low
     p.block(x, -high, half * 2, height, "plum")
-    cols = int((half - 9) // 7)
-    rows = int((height - 6) // 10)
-    cells = grid(x + 3, -high + 6, cols, rows, 7, 10, 4, 6)
-    cells += grid(SPIRE_X + 9, -high + 6, cols, rows, 7, 10, 4, 6)
-    p.windows(cells, .62)
+    cols = int((half - 9) // 9)
+    rows = int((height - 6) // 14)
+    cells = grid(x + 4, -high + 8, cols, rows, 9, 14, 6, 8)
+    cells += grid(SPIRE_X + 10, -high + 8, cols, rows, 9, 14, 6, 8)
+    if cells:
+        p.windows(cells, .75)
     diagrid(p, half, low, high)
-    p.solid(box(x - 5, -high - 3, half * 2 + 10, 6), "marigold", 1, tint=False)
+    p.solid(box(x - 5, -high - 3, half * 2 + 10, 6), p.tone("shade", "blue"), 1, tint=False)
 
 
 def buttresses(p):
     for side in (-1, 1):
         def at(dx, y):
             return f"{SPIRE_X + side * dx:g} {y}"
-        p.solid(f"M{at(86, -34)}Q{at(58, -54)} {at(54, -122)}V-34Z", "coral")
-        p.line(f"M{at(62, -34)}V-60M{at(72, -34)}V-46", "cream", 1.2, .7)
+        p.solid(f"M{at(86, -34)}Q{at(58, -54)} {at(54, -122)}V-34Z", p.tone("hill", "wall"))
 
 
 def spire(p):
@@ -367,11 +271,9 @@ def spire(p):
     for half, low, high in TIERS:
         tier(p, half, low, high)
     p.solid(box(SPIRE_X - 7, -260, 14, 260), "night", 1, tint=False)
-    p.solid(f"M{SPIRE_X - 11} -263L{SPIRE_X} {-TIP}L{SPIRE_X + 11} -263Z", "marigold", tint=False)
-    p.flat(f"M{SPIRE_X} {-TIP}L{SPIRE_X + 11} -263H{SPIRE_X}Z", "coral")
-    p.block(8, -34, 184, 34, "strata2")
-    p.windows(grid(16, -24, 12, 1, 14.4, 0, 10, 20), .8)
-    p.rect(6, -36, 188, 6, "marigold")
+    p.solid(f"M{SPIRE_X - 11} -263L{SPIRE_X} {-TIP}L{SPIRE_X + 11} -263Z", "coral", tint=False)
+    p.block(8, -34, 184, 34, p.tone("strata2", "strata1"))
+    p.windows(grid(18, -24, 10, 1, 17, 0, 11, 16), .9)
     p.solid(f"M{SPIRE_X - 16} 0V-18Q{SPIRE_X} -34 {SPIRE_X + 16} -18V0Z", "night", tint=False)
 
 
@@ -380,46 +282,20 @@ def spire(p):
 def tree(p, x, size):
     p.line(f"M{x} 0v{-size}", "strata1", 2.5)
     p.disc(x, -size - 5, size * .62, "leaf")
-    p.disc(x + size * .35, -size - 1, size * .42, "ground")
-    p.disc(x - size * .2, -size - 8, size * .3, "teal", .8)
-
-
-def person(p, x, color):
-    p.line(f"M{x - 2.5} 0l2.5 -8l2.5 8", "night", 2)
-    p.flat(f"M{x - 4} -7q0 -10 4 -10t4 10Z", color)
-    p.disc(x, -20, 3, "shade" if not p.dark else "pink")
-
-
-def lamp(p, x):
-    if p.dark:
-        p.flat(f"M{x - 2} -34L{x - 16} 0H{x + 16}L{x + 2} -34Z", "window", .18)
-    p.line(f"M{x} 0v-34", "night", 2)
-    p.disc(x, -36, 3.5, "window" if p.dark else "cream")
 
 
 BUILDINGS = {"warehouses": warehouses, "towers": towers, "hospital": hospital,
              "bridge": bridge, "spire": spire}
 OPENINGS = {"bridge": (30, 200)}
-PILES = {
-    "warehouses": ((7, 45, 85, 123, 151, 180, 214), 18),
-    "towers": ((14, 34, 52, 82, 105, 128, 158, 176, 196), 46),
-    "hospital": ((10, 22, 46, 74, 100, 130, 164, 206), 42),
-    "spire": (range(30, 180, 20), 48),
-}
 
 
 def foundations(p, name):
     if name == "bridge":
         river(p)
-        return
-    columns, depth = PILES[name]
-    d = "".join(f"M{x} 4V{depth - 4}" for x in columns)
-    p.line(d, "cream", 2, .22)
-    p.line("".join(f"M{x - 3} {depth - 4}h6" for x in columns), "cream", 2, .3)
 
 
-def place(sheet, x, y, scale, draw, seed=0, squash=1):
-    pen = Pen(sheet.c, sheet.theme == "dark", seed)
+def place(sheet, x, y, scale, draw, seed=0, squash=1, stop=""):
+    pen = Pen(sheet.c, sheet.theme == "dark", seed, stop)
     draw(pen)
     sheet.add(f'<g transform="translate({x:g} {y:g}) scale({scale:g} {scale * squash:g})">', *pen.out, "</g>")
 
@@ -441,6 +317,15 @@ def glow(sheet, name, color, x, y, r, strength):
          x - r, y - r, r * 2, r * 2, "radial")
 
 
+def halo(sheet, name, x, ground, height, limit):
+    """The light that blooms behind a building as the pulse arrives."""
+    y = ground - height * .55
+    r = min(limit, ground - y + 20)
+    sheet.add(f'<g class="halo-{name}" opacity=".35">')
+    glow(sheet, f"halo-{name}", "live", x, y, r, .85 if sheet.theme == "light" else .6)
+    sheet.add("</g>")
+
+
 def cloud(pen, x, y, s):
     d = (f"M{x} {y}q{2 * s} {-11 * s} {16 * s} {-9 * s}q{7 * s} {-13 * s} {23 * s} {-6 * s}"
          f"q{15 * s} {-3 * s} {17 * s} {8 * s}q{14 * s} 0 {16 * s} {7 * s}Z")
@@ -451,13 +336,6 @@ def clouds(sheet, spots):
     pen = loose(sheet)
     for x, y, s in spots:
         cloud(pen, x, y, s)
-    sheet.add('<g class="drift">', *pen.out, "</g>")
-
-
-def birds(sheet, spots):
-    pen = loose(sheet)
-    for x, y, s in spots:
-        pen.line(f"M{x - 8 * s} {y}q{4 * s} {-5 * s} {8 * s} 0q{4 * s} {-5 * s} {8 * s} 0", "night", 1.8)
     sheet.add(*pen.out)
 
 
@@ -465,50 +343,30 @@ def stars(sheet, x1, y1, x2, y2, count, seed):
     rng, pen = random.Random(seed), loose(sheet)
     for _ in range(count):
         pen.disc(round(rng.uniform(x1, x2)), round(rng.uniform(y1, y2)),
-                 rng.choice((.8, 1, 1.5)), "cream", rng.choice((.35, .6, .95)))
+                 rng.choice((.8, 1, 1.5)), "cream", rng.choice((.3, .5)))
     sheet.add(*pen.out)
 
 
 def moon(sheet, x, y, r):
-    glow(sheet, f"moonlight{y:g}", "sun", x, y, r * 4, .3)
     pen = loose(sheet)
-    pen.disc(x, y, r, "sun")
-    for dx, dy, part in ((-.3, -.2, .24), (.35, .25, .17), (-.05, .45, .12)):
-        pen.disc(x + dx * r, y + dy * r, part * r, "coral", .25)
+    pen.disc(x, y, r, "sun", .85)
     sheet.add(*pen.out)
 
 
 def sun(sheet, x, y, r):
-    glow(sheet, f"sunlight{y:g}", "cream", x, y, r * 3, .85)
     pen = loose(sheet)
-    pen.disc(x, y, r, "sun")
+    pen.disc(x, y, r, "sun", .8)
     sheet.add(*pen.out)
 
 
-def skyline(sheet, x1, x2, ground, seed, low=22, high=74, haze=0):
-    """Quiet city behind the street, lower than any landmark; haze draws a fainter, farther row."""
+def skyline(sheet, x1, x2, ground, seed, low=22, high=74):
+    """Quiet city behind the street, lower than any landmark."""
     rng, pen = random.Random(seed), loose(sheet, seed)
     x = x1
     while x < x2:
-        width, height = rng.randint(18, 42), rng.randint(low, high)
-        pen.rect(x, ground - height, width, height, "far", haze or .8)
-        if haze:
-            x += width + rng.randint(4, 30)
-            continue
-        if rng.random() < .35:
-            pen.flat(f"M{x} {ground - height}l{width / 2:g} -10l{width / 2:g} 10Z", "far", .8)
-        if pen.dark:
-            for _ in range(3):
-                pen.rect(x + rng.randint(3, width - 6), ground - rng.randint(8, height - 6), 2.5, 3.5,
-                         "window", .7)
-        x += width + rng.randint(0, 5)
-    x = x2 if haze else x1
-    while x < x2:
-        width = rng.randint(60, 120)
-        width = min(width, x2 - x)
-        rise = rng.randint(14, 30)
-        pen.flat(f"M{x} {ground}q{width / 2:g} {-rise * 2} {width} 0Z", "hill")
-        x += max(width - 20, 20)
+        width, height = rng.randint(34, 70), rng.randint(low, high)
+        pen.rect(x, ground - height, width, height, "far", .7)
+        x += width + rng.randint(4, 26)
     sheet.add(*pen.out)
 
 
@@ -526,31 +384,91 @@ def band(pen, x1, x2, y, height, color, wave=0):
     pen.flat(f"{d}V{y + height}H{x1}Z", color)
 
 
-def pebbles(pen, y1, y2, x2, count, seed):
-    rng = random.Random(seed)
-    for _ in range(count):
-        x, y = round(rng.uniform(8, x2 - 8)), round(rng.uniform(y1, y2))
-        pen.disc(x, y, rng.choice((1.2, 1.8, 2.6)), "cream", .16)
-
-
 def pavement(sheet, y, x1, x2):
     pen = loose(sheet)
     pen.rect(x1, y - 1, x2 - x1, 6, "ground")
-    pen.line(f"M{x1} {y - 1}H{x2}", "cream", 1.4, .7)
+    pen.line(f"M{x1} {y - 1}H{x2}", "cream", 1.4, .45)
     sheet.add(*pen.out)
 
 
-def data_main(sheet, d, source, end):
-    """The one live line: a dark duct, a steady thread and packets moving along it."""
-    live, casing = sheet.c["live"], sheet.c["night"]
+# ---------- motion ----------
+
+def lengths(points):
+    """Distance travelled at each corner of the data main."""
+    total = [0]
+    for (x1, y1), (x2, y2) in zip(points, points[1:]):
+        total.append(total[-1] + abs(x2 - x1) + abs(y2 - y1))
+    return total
+
+
+def timeline(points, climb):
+    """Return a function giving the moment (per cent of a cycle) a distance is reached.
+
+    The street is run at one speed; the last leg, up the spire, takes `climb` per cent.
+    """
+    total = lengths(points)
+    foot = total[-2]
+
+    def when(distance):
+        if distance <= foot:
+            return START + (ARRIVE - climb - START) * distance / foot
+        return ARRIVE - climb + climb * (distance - foot) / (total[-1] - foot)
+    return when
+
+
+TAIL = ((.16, .45, .4), (.08, .7, .65))  # seconds behind the head, size, opacity
+
+
+def pulse_css(points, when, period):
+    frames = [f"0%{{transform:translate({points[0][0]:g}px,{points[0][1]:g}px);opacity:0}}"]
+    for (x, y), distance in zip(points, lengths(points)):
+        frames.append(f"{when(distance):.2f}%{{transform:translate({x:g}px,{y:g}px);opacity:1}}")
+    x, y = points[-1]
+    frames.append(f"{LEAVE}%{{transform:translate({x:g}px,{y:g}px);opacity:1}}")
+    frames.append(f"100%{{transform:translate({x:g}px,{y:g}px);opacity:0}}")
+    tail = "".join(f".tail{i}{{animation-delay:{lag - period:.2f}s}}" for i, (lag, _, _) in enumerate(TAIL))
+    return (f".pulse{{animation:pulse {period}s linear infinite both}}{tail}"
+            f"@keyframes pulse{{{''.join(frames)}}}")
+
+
+def light_css(name, start, full, period):
+    """One building: dark until the pulse arrives, then lit until the cycle ends."""
+    off = f"0%,{start:.2f}%{{opacity:0}}"
+    end = "100%{opacity:0}"
+    settle = min(full + 10, LEAVE - 1)
+    return (f".on-{name}{{animation:on-{name} {period}s linear infinite both}}"
+            f"@keyframes on-{name}{{{off}{full:.2f}%,{LEAVE}%{{opacity:1}}{end}}}"
+            f".halo-{name}{{animation:halo-{name} {period}s linear infinite both}}"
+            f"@keyframes halo-{name}{{{off}{full:.2f}%{{opacity:1}}{settle:.2f}%,{LEAVE}%{{opacity:.35}}{end}}}")
+
+
+def motion(sheet, points, arrivals, climb, period):
+    """arrivals maps each street building to the distance at which the pulse reaches it."""
+    when = timeline(points, climb)
+    css = pulse_css(points, when, period)
+    for name, distance in arrivals.items():
+        css += light_css(name, when(distance), when(distance) + 4, period)
+    css += light_css("spire", ARRIVE - climb, ARRIVE, period)
+    sheet.style(css)
+
+
+def data_main(sheet, points, radius):
+    """The one live line, and the pulse that runs it from 2015 to today."""
+    live, casing = sheet.c["live"], sheet.c["night" if sheet.theme == "dark" else "strata3"]
+    d = f"M{points[0][0]:g} {points[0][1]:g}" + "".join(f"L{x:g} {y:g}" for x, y in points[1:])
     common = f'd="{d}" fill="none" stroke-linejoin="round" stroke-linecap="round"'
-    sheet.add(f'<path {common} stroke="{casing}" stroke-width="9"/>',
-              f'<path {common} stroke="{live}" stroke-width="1.6"/>',
-              f'<path {common} stroke="{live}" stroke-width="4.5" class="flow"/>')
-    sheet.add(f'<circle cx="{source[0]:g}" cy="{source[1]:g}" r="6" fill="{live}" stroke="{casing}" stroke-width="2"/>')
-    x, y = end
-    glow(sheet, f"beacon{y:g}", "live", x, y, 34, .8)
-    sheet.add(f'<circle cx="{x:g}" cy="{y:g}" r="5.5" fill="{live}" class="pulse"/>')
+    sheet.add(f'<path {common} stroke="{casing}" stroke-width="7"/>',
+              f'<path {common} stroke="{live}" stroke-width="2" stroke-opacity=".45"/>')
+    sheet.add(f'<circle cx="{points[0][0]:g}" cy="{points[0][1]:g}" r="6" fill="{sheet.c["teal"]}" '
+              f'stroke="{casing}" stroke-width="2"/>')
+    x, y = points[-1]
+    for i, (_, size, opacity) in enumerate(TAIL):
+        sheet.add(f'<g class="pulse tail{i}" transform="translate({x:g} {y:g})">'
+                  f'<circle r="{radius * size:g}" fill="{live}" fill-opacity="{opacity}"/></g>')
+    sheet.add(f'<g class="pulse" transform="translate({x:g} {y:g})">')
+    glow(sheet, "comet", "live", 0, 0, radius * 1.55, .95)
+    sheet.add(f'<circle r="{radius}" fill="{live}" stroke="{casing}" stroke-width="2.5"/>'
+              f'<circle r="{radius * .4:g}" fill="{sheet.c["cream"]}"/></g>')
 
 
 def caption(sheet, x, y, era, sizes, color, on, accent):
@@ -571,19 +489,15 @@ def caption(sheet, x, y, era, sizes, color, on, accent):
 
 def new_sheet(theme, layout, height):
     s = Sheet("street", theme, layout, height, "A career drawn as one street",
-              "A colourful city street: brick warehouses for Data and ETL Engineer at DSO MCS Group and "
+              "A city street: warehouses for Data and ETL Engineer at DSO MCS Group and "
               "InnoMinds, 2015 to 2019; three blue glass towers "
               "for Senior Data Engineer at Charles Schwab, 2019 to 2022; a hospital gaining a new "
               "crown for Lead Data Engineer at HCA Healthcare, 2022 to 2024; a cable-stayed bridge for "
               "Forward Deployed Data Architect at Definity and NRG Energy, 2024 to 2025; and a spire for Forward "
               "Deployed AI Architect at UnitedHealth Group and John Wiley and Sons, 2025 to now. "
               "One yellow data line links them all.")
-    s.style(".flow{stroke-dasharray:11 13;animation:flow 2.4s linear infinite}"
-            "@keyframes flow{to{stroke-dashoffset:-24}}"
-            ".drift{animation:drift 30s ease-in-out infinite alternate}"
-            "@keyframes drift{to{transform:translateX(26px)}}"
-            ".pulse{animation:pulse 3s ease-in-out infinite}"
-            "@keyframes pulse{50%{opacity:.45}}")
+    s.style(".hoist{animation:hoist 3.25s ease-in-out infinite alternate}"
+            "@keyframes hoist{0%,8%{transform:translateX(0)}92%,100%{transform:translateX(-84px)}}")
     s.defs.append(f'<clipPath id="sheet"><rect width="{s.w}" height="{height}" rx="{CORNER}"/></clipPath>')
     s.add('<g clip-path="url(#sheet)">')
     return s
@@ -602,51 +516,33 @@ def wide_sky(s):
     stops = ((0, "sky_top", 1), (.55, "sky_mid", 1), (1, "sky_low", 1))
     wash(s, "sky", stops, 0, 0, 1200, ground)
     if dark:
-        # The last of the sunset lingers over 2015; full night has arrived over the spire.
+        # Full night has arrived over the spire.
         wash(s, "later", ((.3, "sky_top", 0), (1, "sky_top", .85)), 0, 0, 1200, ground,
              x1=0, y1=0, x2=1, y2=0)
-        glow(s, "dusk", "marigold", 30, ground, 330, .75)
-        stars(s, 120, 8, 1190, 200, 110, 7)
-        moon(s, 952, 62, 24)
-        glow(s, "flood", "pink", 1090, ground - 150, 210, .42)
-        glow(s, "span", "marigold", 860, ground - 50, 170, .34)
+        stars(s, 120, 8, 1190, 180, 40, 7)
+        moon(s, 952, 62, 22)
     else:
-        # Morning over 2015, golden evening over the spire.
-        wash(s, "later", ((0, "cream", .5), (.35, "cream", 0)), 0, 0, 1200, ground, x1=0, y1=0, x2=1, y2=0)
-        glow(s, "evening", "coral", 1150, ground, 520, .85)
-        sun(s, 1090, ground - 196, 82)
-    clouds(s, ((56, 92, 1.5), (420, 62, 1.1), (706, 128, .9), (860, 70, .65)))
-    if not dark:
-        birds(s, ((250, 92, 1), (277, 108, .7), (640, 70, .85)))
+        sun(s, 952, 70, 30)
+    clouds(s, ((56, 92, 1.5), (706, 118, 1)))
 
 
 def wide_street(s):
     ground = WIDE_GROUND
-    skyline(s, 0, 1200, ground, 11, 60, 150, .34)
-    skyline(s, 0, 1200, ground, 3)
+    skyline(s, 0, 1200, ground, 3, 30, 100)
     for name, *_ in ERAS:
         x = LEFTS[name]
-        place(s, x, ground, WIDE[name], BUILDINGS[name], seed=len(name) * 13)
+        place(s, x, ground, WIDE[name], BUILDINGS[name], seed=len(name) * 13, stop=name)
     pen = loose(s)
-    for x, size in ((10, 17), (252, 20), (478, 14), (722, 18), (968, 22), (1184, 20)):
+    for x, size in ((10, 17), (252, 20), (722, 18), (968, 22)):
         tree(pen, x, size)
-    for x in (246, 471, 958, 1176):
-        lamp(pen, x)
-    for x, color in ((20, "marigold"), (238, "teal"), (480, "pink"), (703, "blue"),
-                     (986, "cream"), (1004, "coral"), (1150, "teal")):
-        person(pen, x, color)
     s.add(f'<g transform="translate(0 {ground})">', *pen.out, "</g>")
 
 
 def wide_earth(s):
     ground = WIDE_GROUND
     pen = loose(s)
-    band(pen, 0, 1200, ground, 16, "strata1")
-    band(pen, 0, 1200, ground + 14, 30, "strata2", 6)
-    band(pen, 0, 1200, ground + 40, 30, "strata3", 8)
-    band(pen, 0, 1200, ground + 66, WIDE_H - ground - 66, "strata4", 8)
-    band(pen, 0, 1200, WIDE_H - 12, 12, "strata5", 7)
-    pebbles(pen, ground + 6, ground + 58, 1200, 90, 5)
+    band(pen, 0, 1200, ground, 44, "strata1")
+    band(pen, 0, 1200, ground + 40, WIDE_H - ground - 40, "strata4", 8)
     s.add(*pen.out)
     for name, *_ in ERAS:
         place(s, LEFTS[name], ground, WIDE[name], lambda p, n=name: foundations(p, n), seed=4)
@@ -659,12 +555,18 @@ def draw_wide(theme):
     ground = WIDE_GROUND
     s = new_sheet(theme, "wide", WIDE_H)
     wide_sky(s)
+    centres = {name: LEFTS[name] + MIDDLE[name] * WIDE[name] for name in LEFTS}
+    for name, *_ in ERAS:
+        halo(s, name, centres[name], ground, HEIGHTS[name] * WIDE[name], 170)
     wide_earth(s)
     wide_street(s)
     end = LEFTS["spire"] + SPIRE_X * WIDE["spire"]
-    start = (LEFTS["warehouses"] + 33, ground + DEPTH)
+    start = (LEFTS["warehouses"] + 6, ground + DEPTH)
     top = ground - TIP * WIDE["spire"]
-    data_main(s, f"M{start[0]} {start[1]}H{end:g}V{top:g}", start, (end, top))
+    points = [start, (end, ground + DEPTH), (end, top)]
+    arrivals = {name: centres[name] - start[0] for name in LEFTS if name != "spire"}
+    motion(s, points, arrivals, climb=18, period=6.5)
+    data_main(s, points, 16)
     for era, x in zip(ERAS, CAPTION_X):
         caption(s, x, ground + 98, era, (30, 19, 18), "cream", "strata4", KEY)
     s.add("</g>")
@@ -677,71 +579,49 @@ CLIMB = {"warehouses": 1.02, "towers": 1.1, "hospital": 1.08, "bridge": 1.08, "s
 CLIMB_LEFT = {"warehouses": 346, "towers": 340, "hospital": 330, "bridge": 320, "spire": 354}
 STOREY = {"warehouses": 208, "towers": 262, "hospital": 262, "bridge": 242, "spire": 392}
 EARTH, SQUASH = 62, .88
-# Dark sky per floor: upper colour, horizon colour and its strength.
-NIGHTS = {"warehouses": ("strata1", "coral", 1), "towers": ("strata2", "sky_low", 1),
-          "hospital": ("strata3", "plum", 1), "bridge": ("strata4", "blue", .8),
-          "spire": ("sky_top", "strata4", 1)}
+# Dark sky per floor, all quiet navies: upper colour and horizon colour.
+NIGHTS = {"warehouses": ("strata1", "sky_low"), "towers": ("strata2", "sky_low"),
+          "hospital": ("strata3", "sky_mid"), "bridge": ("strata4", "sky_mid"),
+          "spire": ("sky_top", "strata4")}
 GUTTERS = (17, 583)
 
 
 def climb_wash(s, name, top, height):
     """Each storey keeps its own hour: earliest light below, latest at the top."""
     if s.theme == "dark":
-        upper, lower, strength = NIGHTS[name]
-        stops = ((0, upper, 1), (.5, upper, 1), (1, lower, strength))
-        wash(s, f"base-{name}", ((0, upper, 1), (1, upper, 1)), 0, top, 600, height)
-        wash(s, f"sky-{name}", stops, 0, top, 600, height)
-        if name == "warehouses":
-            glow(s, f"hour-{name}", "marigold", 600, top + height, 330, .8)
+        upper, lower = NIGHTS[name]
+        wash(s, f"sky-{name}", ((0, upper, 1), (.5, upper, 1), (1, lower, 1)), 0, top, 600, height)
         stars(s, 30, top + 8, 590, top + (130 if name == "spire" else 60),
-              {"spire": 70, "bridge": 22, "hospital": 9}.get(name, 0), len(name))
+              {"spire": 30, "bridge": 10, "hospital": 5}.get(name, 0), len(name))
         return
     upper, lower = {"spire": ("sky_top", "sky_low"), "bridge": ("sky_mid", "sky_low"),
                     "hospital": ("sky_mid", "sky_low"), "towers": ("sky_mid", "glass"),
                     "warehouses": ("glass", "sky_low")}[name]
     wash(s, f"sky-{name}", ((0, upper, 1), (1, lower, 1)), 0, top, 600, height)
-    if name in ("spire", "bridge"):
-        glow(s, f"hour-{name}", "coral", 600, top + height, 330, .6 if name == "spire" else .34)
-    if name == "warehouses":
-        glow(s, f"hour-{name}", "pink", 0, top + height, 300, .4)
 
 
 def climb_weather(s, name, top, ground):
     dark = s.theme == "dark"
-    center = CLIMB_LEFT["spire"] + SPIRE_X * CLIMB["spire"]
     if name == "spire":
         if dark:
-            moon(s, 300, top + 66, 24)
-            glow(s, "flood", "pink", center, ground - 165, 200, .42)
+            moon(s, 300, top + 66, 22)
         else:
-            sun(s, center, ground - 200, 80)
-        clouds(s, ((150, top + 70, 1), (40, ground - 34, .8)))
-    elif name == "bridge" and dark:
-        glow(s, "span", "marigold", CLIMB_LEFT[name] + 124, ground - 50, 180, .34)
-    elif name == "towers" and not dark:
-        birds(s, ((300, top + 42, 1), (326, top + 56, .7)))
+            sun(s, 300, top + 66, 28)
+        clouds(s, ((150, top + 90, 1),))
     elif name == "hospital":
         clouds(s, ((222, top + 40, .7),))
 
 
 def climb_life(s, name, ground):
     pen = loose(s)
-    for x, size in ((292, 18), (582, 15) if name != "bridge" else (306, 13)):
-        tree(pen, x, size)
-    if name != "bridge":
-        lamp(pen, 322)
-        person(pen, 272, KEY[name])
-        person(pen, 256, "cream")
+    tree(pen, *((306, 13) if name == "bridge" else (292, 18)))
     s.add(f'<g transform="translate(0 {ground})">', *pen.out, "</g>")
 
 
 def climb_earth(s, name, ground, last):
     pen = loose(s)
-    band(pen, 0, 600, ground, 16, "strata1")
-    band(pen, 0, 600, ground + 14, 26, "strata2", 5)
-    band(pen, 0, 600, ground + 36, 20, "strata3", 6)
-    band(pen, 0, 600, ground + 52, EARTH - 52 + (20 if last else 0), "strata4", 6)
-    pebbles(pen, ground + 6, ground + 56, 600, 36, len(name))
+    band(pen, 0, 600, ground, 40, "strata1")
+    band(pen, 0, 600, ground + 36, EARTH - 36 + (20 if last else 0), "strata4", 6)
     s.add(*pen.out)
     scale, x = CLIMB[name], CLIMB_LEFT[name]
     place(s, x, ground, scale, lambda p: foundations(p, name), seed=4, squash=SQUASH)
@@ -758,37 +638,45 @@ def climb_storey(s, era, top, last):
     ground = top + STOREY[name]
     climb_wash(s, name, top, STOREY[name])
     climb_weather(s, name, top, ground)
+    halo(s, name, CLIMB_LEFT[name] + MIDDLE[name] * CLIMB[name], ground, HEIGHTS[name] * CLIMB[name], 130)
     skyline(s, 300, 600, ground, len(name) + 2, 18, 58)
     climb_earth(s, name, ground, last)
-    place(s, CLIMB_LEFT[name], ground, CLIMB[name], BUILDINGS[name], seed=len(name) * 13)
+    place(s, CLIMB_LEFT[name], ground, CLIMB[name], BUILDINGS[name], seed=len(name) * 13, stop=name)
     climb_life(s, name, ground)
     return ground
 
 
-def serpentine(grounds, depth):
-    """One continuous main: along each storey, then up whichever margin it reached."""
-    d = f"M{CLIMB_LEFT['warehouses'] + 30} {grounds[0] + depth:g}"
+def serpentine(grounds, depth, end, crown):
+    """Corners of one continuous main: along each storey, then up whichever margin it reached."""
+    points = [(CLIMB_LEFT["warehouses"] + 6, grounds[0] + depth)]
     for i, y in enumerate(grounds[1:]):
-        d += f"H{GUTTERS[1 - i % 2]}V{y + depth:g}"
-    return d
+        x = GUTTERS[1 - i % 2]
+        points += [(x, points[-1][1]), (x, y + depth)]
+    return points + [(end, points[-1][1]), (end, crown)]
 
 
 def draw_narrow(theme):
     height = sum(STOREY.values()) + EARTH * len(ERAS) + 8
     s = new_sheet(theme, "narrow", height)
     color = "cream" if theme == "dark" else "night"
-    accent = KEY if theme == "dark" else dict(KEY, bridge="strata2", spire="plum")
+    accent = KEY if theme == "dark" else dict(KEY, bridge="strata2")
     top, grounds, tops = 0, [], []
     for i, era in enumerate(ERAS[::-1]):
         grounds.append(climb_storey(s, era, top, i == len(ERAS) - 1))
         tops.append(top)
         top = grounds[-1] + EARTH
     grounds, tops = grounds[::-1], tops[::-1]
-    depth = DEPTH * .95
     end = CLIMB_LEFT["spire"] + SPIRE_X * CLIMB["spire"]
     crown = grounds[-1] - TIP * CLIMB["spire"]
-    start = (CLIMB_LEFT["warehouses"] + 30, grounds[0] + depth)
-    data_main(s, serpentine(grounds, depth) + f"H{end:g}V{crown:g}", start, (end, crown))
+    points = serpentine(grounds, DEPTH * .95, end, crown)
+    total = lengths(points)
+    # Storey i runs between corners 2i and 2i+1; the pulse reaches its building part way along.
+    arrivals = {}
+    for i, (name, *_) in enumerate(ERAS[:-1]):
+        centre = CLIMB_LEFT[name] + MIDDLE[name] * CLIMB[name]
+        arrivals[name] = total[2 * i] + abs(centre - points[2 * i][0])
+    motion(s, points, arrivals, climb=10, period=7.6)
+    data_main(s, points, 16)
     for era, ground, top in zip(ERAS, grounds, tops):
         extra = 31 * len(era[2]) + 27 * era[3].count("\n")
         y = ground - 92 - extra if era[0] != "spire" else ground - 232

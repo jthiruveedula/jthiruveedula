@@ -18,7 +18,9 @@ the rolling year of data has changed.
 import argparse
 import datetime as dt
 import html
+import itertools
 import json
+import math
 import os
 import pathlib
 import random
@@ -47,8 +49,15 @@ MIN_PEAK = 10  # keeps the scale meaningful for a quiet or empty year
 BAND_STEPS = (2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000)
 PROMINENCE = .12  # a summit needs this much drop, as a share of the peak, to cast a shade
 # Rock colours from the foot upward, one per contour band.
-RELIEF = {"light": ("leaf", "hill", "marigold", "coral", "strata1", "strata2", "strata3"),
-          "dark": ("leaf", "teal", "blue", "plum", "coral", "marigold", "pink")}
+RELIEF = {"light": ("strata3", "strata2", "strata1", "plum", "blue", "leaf", "hill"),
+          "dark": ("plum", "blue", "teal", "mid", "mid", "mid", "mid")}
+
+# The one lead motion: a light walks the ridge to the current week, which answers with a ring.
+CYCLE = 7  # seconds
+ARRIVE = 72  # percent of the cycle spent walking
+SAMPLES = 6  # points taken along each week of ridge
+TRAIL = 140  # lit tail behind the light, in thousandths of the ridge
+LIGHT = {"wide": dict(core=11, halo=19, trail=7), "narrow": dict(core=9, halo=17, trail=6)}
 
 # top and datum bound the plot; meadow, lake and bank are where the foreground bands start.
 LAYOUTS = {
@@ -221,37 +230,28 @@ def cloud(sheet, x, y, scale):
 
 
 def draw_heavens(sheet):
-    """Sun or moon, clouds or stars, and birds, all above the highest possible ridge."""
+    """Sun or moon, with stars or drifting cloud, all above the highest possible ridge."""
     x, y, r = LAYOUTS[sheet.layout]["sun"]
     wide = sheet.layout == "wide"
-    sheet.style("@keyframes drift{to{transform:translateX(22px)}}"
-                ".cloud{animation:drift 14s ease-in-out infinite alternate}")
+    sheet.style("@keyframes drift{to{transform:translateX(70px)}}"
+                ".cloud{animation:drift 8s ease-in-out infinite alternate}")
     glow = sheet.gradient("glow", ((0, "sun", .55), (1, "sun", 0)), kind="radial")
     sheet.add(f'<circle cx="{x}" cy="{y}" r="{r * 2.3:.0f}" fill="{glow}"/>')
     if sheet.theme == "dark":
         circle(sheet, x, y, r, "sun")
         for dx, dy, size in ((-8, -6, 5), (7, 9, 3.5), (9, -10, 2.5)):
             circle(sheet, x + dx, y + dy, size, "marigold", ' fill-opacity=".35"')
-        stars = (((640, 22), (690, 66), (728, 18), (862, 34), (905, 80), (1010, 40), (1070, 88),
-                  (1130, 28), (1162, 70), (560, 76), (955, 16)) if wide else
-                 ((442, 76), (472, 106), (582, 30), (505, 20), (416, 96), (586, 122)))
-        for i, (sx, sy) in enumerate(stars):
-            circle(sheet, sx, sy, 1.8 if i % 3 else 1.2, "cream")
+        stars = (((690, 66), (862, 34), (1010, 40), (1130, 28), (560, 76), (955, 16)) if wide else
+                 ((582, 30), (505, 20)))
+        for sx, sy in stars:
+            circle(sheet, sx, sy, 1.6, "cream")
     else:
         circle(sheet, x, y, r, "sun")
-        circle(sheet, x - 4, y - 4, r - 9, "marigold", ' fill-opacity=".55"')
     if wide:
         cloud(sheet, 806, 76, 1)
-        cloud(sheet, 662, 62, .7)
         cloud(sheet, 1050, 52, 1.15)
-        flock = ((632, 72, 1), (656, 84, .7), (610, 82, .6))
     else:
         cloud(sheet, 522, 108, .65)
-        flock = ((478, 66, .9), (498, 78, .65))
-    for bx, by, size in flock:
-        sheet.add(f'<path d="M{bx} {by}q{6 * size:.1f} {-6 * size:.1f} {11 * size:.1f} 0'
-                  f'q{5 * size:.1f} {-6 * size:.1f} {11 * size:.1f} 0" fill="none" '
-                  f'stroke="{sheet.c[ink(sheet)]}" stroke-width="1.6" stroke-linecap="round"/>')
 
 
 def pine(sheet, x, base, height):
@@ -265,18 +265,6 @@ def pine(sheet, x, base, height):
     rect(sheet, x - 1.5, base - 5, 3, 6, "strata2")
 
 
-def surveyor(sheet, x, base):
-    """A figure with a level on a tripod, sighting up at the range."""
-    body = (f"M{x} {base}L{x + 5} {base - 15}L{x + 10} {base}M{x + 5} {base - 15}"
-            f"L{x + 8} {base - 27}L{x + 18} {base - 26}")
-    tripod = f"M{x + 18} {base}L{x + 25} {base - 23}L{x + 32} {base}M{x + 25} {base - 23}V{base}"
-    sheet.add(f'<path d="{body}{tripod}" fill="none" stroke="{sheet.c["cream"]}" stroke-width="2.2" '
-              f'stroke-linecap="round" stroke-linejoin="round"/>')
-    circle(sheet, x + 8.5, base - 32, 4.5, "pink")
-    shape(sheet, f"M{x + 3} {base - 34}q5.5-9 11 0z", "coral")
-    shape(sheet, f"M{x + 17} {base - 29}h14v7h-14zM{x + 31} {base - 27.5}h5v4h-5z", "marigold")
-
-
 def camp(sheet, x, base):
     """A tent and a fire; after dark both give light."""
     if sheet.theme == "dark":
@@ -287,22 +275,9 @@ def camp(sheet, x, base):
     shape(sheet, f"M{x - 13} {base}L{x - 4} {base - 17}L{x - 1} {base}Z",
           "window" if sheet.theme == "dark" else "night")
     fire = x + 38
-    sheet.style("@keyframes flicker{to{transform:scaleY(1.25)}}"
-                ".flame{animation:flicker .9s ease-in-out infinite alternate;"
-                "transform-box:fill-box;transform-origin:bottom}")
-    shape(sheet, f"M{fire - 6} {base - 2}q0-9 6-16q1 7 6 9q1 7-6 7z", "marigold", ' class="flame"')
-    shape(sheet, f"M{fire - 2} {base - 2}q-1-5 3-8q4 6 0 8z", "coral")
+    shape(sheet, f"M{fire - 6} {base - 2}q0-9 6-16q1 7 6 9q1 7-6 7z", "marigold")
     line(sheet, fire - 9, base, fire + 9, base - 3, "strata2", 3)
     line(sheet, fire - 9, base - 3, fire + 9, base, "strata2", 3)
-
-
-def canoe(sheet, x, y):
-    shape(sheet, f"M{x - 26} {y - 5}q26 6 52 0q-8 12-26 11q-18 1-26-11z", "coral")
-    line(sheet, x - 26, y - 5, x + 26, y - 5, "cream", 1.5)
-    circle(sheet, x - 4, y - 19, 4.5, "pink")
-    shape(sheet, f"M{x - 10} {y - 3}q0-13 6-12q7 0 6 12z", "marigold")
-    line(sheet, x - 16, y - 14, x + 12, y + 7, "cream", 2)
-    line(sheet, x - 24, y + 11, x + 24, y + 11, "cream", 1.5, ' stroke-opacity=".45"')
 
 
 def draw_water(sheet):
@@ -317,12 +292,6 @@ def draw_water(sheet):
     for i, half in enumerate(halves):
         y = top + 11 + i * (bank - top - 16) / len(halves)
         line(sheet, x - half, y, x + half, y, "sun", 2.5, ' stroke-linecap="round"')
-    rng = random.Random(11)
-    for _ in range(26 if sheet.layout == "wide" else 14):
-        rx, ry = rng.randrange(20, sheet.w - 40), rng.randrange(top + 12, bank - 4)
-        line(sheet, rx, ry, rx + rng.randrange(8, 24), ry, "glass" if sheet.theme == "light" else "far",
-             1.5, ' stroke-opacity=".7" stroke-linecap="round"')
-
 
 def draw_shore(sheet):
     """Meadow under the plot, then the lake and the near bank with the camp on it."""
@@ -340,24 +309,14 @@ def draw_shore(sheet):
         shape(sheet, f"M0 {y}q{sheet.w / 4:.0f} -6 {sheet.w / 2:.0f} 0t{sheet.w / 2:.0f} 0"
                      f"V{sheet.h}H0Z", color)
     if wide:
-        trees = ((24, 46), (46, 32), (68, 40), (392, 30), (410, 42), (1112, 48), (1138, 34),
-                 (1164, 56), (1186, 38), (948, 30))
+        trees = ((24, 46), (46, 32), (392, 30), (410, 42), (1138, 34),
+                 (1164, 56))
         camp(sheet, 1030, bank + 10)
-        surveyor(sheet, 196, bank + 9)
-        canoe(sheet, 604, spec["lake"] + 22)
     else:
         trees = ((22, 36), (42, 26), (556, 30), (578, 42), (322, 24))
         camp(sheet, 446, bank + 9)
-        surveyor(sheet, 92, bank + 8)
-        canoe(sheet, 240, spec["lake"] + 28)
     for x, height in trees:
         pine(sheet, x, bank + 10, height)
-    rng = random.Random(3)
-    for _ in range(46 if wide else 22):
-        x, y = rng.randrange(14, sheet.w - 20), bank + rng.randrange(5, 14)
-        sheet.add(f'<path d="M{x} {y}l2-6 2 6 3-5" fill="none" stroke="{sheet.c["hill"]}" '
-                  f'stroke-width="1.4" stroke-linecap="round"/>')
-
 
 # ---------------------------------------------------------------- the range
 
@@ -454,13 +413,12 @@ def draw_range(sheet, survey):
         if faces:
             sheet.add(f'<g clip-path="url(#{clip})"><path d="{faces}" fill="{sheet.c[color]}" '
                       f'fill-opacity="{strength}"/></g>')
-    sheet.add(f'<path d="M{pair(work[0][0])}{trace(work)}" fill="none" stroke="{sheet.c["night"]}" '
-              f'stroke-width=".8" stroke-opacity=".55"/>',
-              f'<path d="M{pair(crest[0][0])}{trace(crest)}" fill="none" stroke="{sheet.c["night"]}" '
+    sheet.add(f'<path d="M{pair(crest[0][0])}{trace(crest)}" fill="none" '
+              f'stroke="{sheet.c["mid" if sheet.theme == "dark" else "night"]}" '
               f'stroke-width="1.8" stroke-linejoin="round"/>')
     for i, total in enumerate(survey.totals):
         if total:
-            circle(sheet, survey.x(i), survey.y(total), 1.9, "night")
+            circle(sheet, survey.x(i), survey.y(total), 1.9, "cream" if sheet.theme == "dark" else "night")
 
 
 def draw_months(sheet, survey):
@@ -497,12 +455,65 @@ def clamp_centre(sheet, x, width):
     return min(max(x, 8 + width / 2), sheet.w - 8 - width / 2)
 
 
-def tag(sheet, centre, baseline, label, fill, color):
+def tag(sheet, centre, baseline, label, fill, color, edge=None):
     """A label on its own solid plate, so whatever is behind it cannot spoil it."""
     size = LAYOUTS[sheet.layout]["small"]
     width = measure(label, size, "bold")
-    rect(sheet, centre - width / 2 - 9, baseline - 19, width + 18, 27, fill, ' rx="6"')
+    rect(sheet, centre - width / 2 - 9, baseline - 19, width + 18, 27, fill,
+         ' rx="6"' + (f' stroke="{sheet.c[edge]}" stroke-width="1.5"' if edge else ""))
     sheet.text(centre, baseline, label, size, "bold", color, anchor="middle", on=fill)
+
+
+def walk(ridge):
+    """Points along the ridge from the first week to the current one, with their share of the way."""
+    points = [ridge[1][0]]
+    for a, b, c, d in ridge[1:-1]:
+        for k in range(1, SAMPLES + 1):
+            t = k / SAMPLES
+            u = 1 - t
+            points.append(tuple(u ** 3 * a[n] + 3 * u * u * t * b[n] + 3 * u * t * t * c[n]
+                                + t ** 3 * d[n] for n in (0, 1)))
+    gone = list(itertools.accumulate(
+        (math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(points, points[1:])), initial=0))
+    return [(p, g / (gone[-1] or 1)) for p, g in zip(points, gone)]
+
+
+def draw_walk(sheet, survey):
+    """The lead motion. The still frame is the light parked on the current week.
+
+    It is drawn before the labels, so it passes behind them, and clipped so that it
+    never crosses the figures beside and below the plot.
+    """
+    spec, size = survey.spec, LIGHT[sheet.layout]
+    ridge = survey.profile(survey.totals)
+    steps = walk(ridge)
+    end_x, end_y = steps[-1][0]
+    frames = "".join(f"{ARRIVE * share:.2f}%{{transform:translate({x:.1f}px,{y:.1f}px)}}"
+                     for (x, y), share in steps)
+    live, night = sheet.c["live"], sheet.c["night"]
+    timing = f"{CYCLE}s linear infinite"
+    sheet.style(
+        f"@keyframes walk{{{frames}100%{{transform:translate({end_x:.1f}px,{end_y:.1f}px)}}}}"
+        f".walker{{transform:translate({end_x:.1f}px,{end_y:.1f}px);animation:walk {timing}}}"
+        f"@keyframes lamp{{0%{{opacity:0}}3%,93%{{opacity:1}}99%,100%{{opacity:0}}}}"
+        f".lamp{{animation:lamp {timing}}}"
+        f"@keyframes trail{{0%{{stroke-dashoffset:{TRAIL}}}{ARRIVE}%,100%{{stroke-dashoffset:{TRAIL - 1000}}}}}"
+        f"@keyframes wake{{0%,{ARRIVE}%{{opacity:1}}{ARRIVE + 10}%,100%{{opacity:0}}}}"
+        f".trail{{opacity:0;animation:trail {timing},wake {timing}}}"
+        f"@keyframes ring{{0%,{ARRIVE - 1}%{{transform:scale(1);opacity:0}}"
+        f"{ARRIVE}%{{transform:scale(1);opacity:1}}96%,100%{{transform:scale(3.4);opacity:0}}}}"
+        f".ring{{opacity:0;animation:ring {CYCLE}s ease-out infinite}}")
+    sheet.defs.append(f'<clipPath id="walk"><rect x="{spec["left"] - 6:.1f}" y="0" '
+                      f'width="{sheet.w}" height="{spec["datum"] + 10}"/></clipPath>')
+    sheet.add('<g clip-path="url(#walk)">',
+              f'<path class="trail" d="M{pair(ridge[1][0])}{trace(ridge[1:-1])}" pathLength="1000" '
+              f'fill="none" stroke="{live}" stroke-width="{size["trail"]}" stroke-linecap="round" '
+              f'stroke-dasharray="{TRAIL} 2000"/>',
+              f'<g transform="translate({end_x:.1f} {end_y:.1f})"><circle class="ring" r="12" '
+              f'fill="{live}" fill-opacity=".3" stroke="{live}" stroke-width="3.5"/></g>',
+              f'<g class="walker"><g class="lamp"><circle r="{size["halo"]}" fill="{live}" '
+              f'fill-opacity=".35"/><circle r="{size["core"]}" fill="{live}" stroke="{night}" '
+              f'stroke-width="2"/></g></g></g>')
 
 
 def draw_busiest(sheet, survey):
@@ -522,12 +533,12 @@ def draw_busiest(sheet, survey):
     width = measure(label, spec["small"], "bold") + 18
     edge = survey.x(len(totals) - 1) - 8
     centre = min(clamp_centre(sheet, x, width), edge - width / 2)
-    line(sheet, x, y - 3, x, y - 13, "night", 2)
-    tag(sheet, centre, y - 20, label, "cream", "night")
+    line(sheet, x, y - 3, x, y - 19, "night", 2)
+    tag(sheet, centre, y - 26, label, "cream", "night")
 
 
 def draw_latest(sheet, survey):
-    """The only yellow on the sheet: a marked staff standing on the most recent week."""
+    """The only still yellow on the sheet: a marked staff standing on the most recent week."""
     spec = survey.spec
     last = len(survey.totals) - 1
     total = survey.totals[last]
@@ -536,15 +547,13 @@ def draw_latest(sheet, survey):
     label = f"Week of {short_date(survey.weeks[last]['start'])} so far: {total:,}"
     if survey.busiest == last:
         label = f"Busiest week, still open: {total:,}"
-    sheet.style("@keyframes rise{to{stroke-dashoffset:-24}}"
-                ".staff{animation:rise 3s linear infinite}")
     line(sheet, x, ground, x, head, "night", 5.5, ' stroke-linecap="round"')
-    line(sheet, x, ground, x, head, "live", 2.5, ' class="staff" stroke-dasharray="9 3"')
+    line(sheet, x, ground, x, head, "live", 2.5, ' stroke-dasharray="9 3"')
     circle(sheet, x, ground, 5.5, "live", f' stroke="{sheet.c["night"]}" stroke-width="2"')
     width = measure(label, spec["small"], "bold")
     line(sheet, x - 8, head, x, head, "night", 5)
     line(sheet, x - 8, head, x, head, "live", 2.5)
-    tag(sheet, x - 17 - width / 2, head + 6, label, "night", "live")
+    tag(sheet, x - 17 - width / 2, head + 6, label, "night", "live", edge="live")
     circle(sheet, x, head, 4.5, "live", f' stroke="{sheet.c["night"]}" stroke-width="2"')
 
 
@@ -590,7 +599,7 @@ def draw_core_upright(sheet, by_day):
     sheet.add(f'<rect x="{x}" y="{top}" width="{width}" height="{datum - top}" fill="none" '
               f'stroke="{sheet.c["night"]}" stroke-width="1.5"/>')
     sheet.add(f'<ellipse cx="{x + width / 2}" cy="{top}" rx="{width / 2}" ry="6" '
-              f'fill="{sheet.c["pink"]}" stroke="{sheet.c["night"]}" stroke-width="1.5"/>',
+              f'fill="{sheet.c["shade"]}" stroke="{sheet.c["night"]}" stroke-width="1.5"/>',
               f'<path d="M{x} {datum}a{width / 2} 6 0 0 0 {width} 0z" fill="{sheet.c["strata2"]}"/>')
     for day, at in enumerate(spread(centres, 27, top + 6, datum - 8)):
         sheet.add(f'<polyline points="{x + width},{centres[day]:.1f} {x + width + 9},{centres[day]:.1f} '
@@ -695,6 +704,7 @@ def make_sheet(weeks, theme, layout):
     draw_range(sheet, survey)
     draw_months(sheet, survey)
     draw_latest(sheet, survey)
+    draw_walk(sheet, survey)
     draw_busiest(sheet, survey)
     (draw_core_lying if layout == "narrow" else draw_core_upright)(sheet, by_day)
     sheet.add('</g>')
