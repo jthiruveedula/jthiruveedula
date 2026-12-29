@@ -23,9 +23,10 @@ jobs:
 
       - name: Drawings match their source
         run: |
-          for drawing in section street method; do
+          for drawing in section street method posters; do
             python3 -B "studio/$drawing.py"
           done
+          git add -N assets
           git diff --exit-code --stat -- assets
 
       - name: README and drawings are sound
