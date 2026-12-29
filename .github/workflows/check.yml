@@ -23,7 +23,7 @@ jobs:
 
       - name: Drawings match their source
         run: |
-          for drawing in section street method posters; do
+          for drawing in section question street method posters; do
             python3 -B "studio/$drawing.py"
           done
           git add -N assets

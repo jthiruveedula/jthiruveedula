@@ -19,6 +19,37 @@ I embed with enterprise teams to take GenAI from demo to production — private 
 
 Open to GenAI architecture reviews, consulting, and open-source collaboration.
 
+## GenAI, end to end
+
+A demo answer is the easy part. These are the pieces around the model that let a team rely on it. Not every question visits every room: agents, app calls and containers join only when the job needs them.
+
+<picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/question-narrow-dark.svg#still">
+  <source media="(max-width: 767px) and (prefers-reduced-motion: reduce)" srcset="assets/question-narrow-light.svg#still">
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/question-dark.svg#still">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/question-light.svg#still">
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/question-narrow-dark.svg">
+  <source media="(max-width: 767px)" srcset="assets/question-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/question-dark.svg">
+  <img src="assets/question-light.svg" width="100%" alt="One question, end to end: a cutaway building with eight numbered rooms joined by a glass tube. A yellow capsule carries the question through Ask, Guard, Find, Answer, Decide, Act, Run and Watch. Not every question needs every room. The basement shows the agent harness keeping costs down with a prompt cache, model routing, rented GPUs and user limits. The lists below explain each one.">
+</picture>
+
+1. **Ask** — Someone on a customer care or internal business team asks in plain language.
+2. **Guard** — Access controls decide who can use what, and model guardrails check how the model is used.
+3. **Find** — PDFs and SharePoint files are converted to text and loaded into a vector database; search returns the top passages.
+4. **Answer** — An LLM summarizes those passages into a grounded answer, with citations back to the source.
+5. **Decide** — When the request needs more than an answer, an agent built on Google's Agent Development Kit (ADK) picks a tool.
+6. **Act** — The tool calls backend apps over HTTP APIs, so users can reach those apps through the agent.
+7. **Run** — If the job needs code, a Rust container starts on demand and runs the program.
+8. **Watch** — Monitoring watches the system in use.
+
+**In the basement: keeping the bill under control.** The agent harness is the layer that runs the agents, and it is where cost gets managed.
+
+- **Cache** — Prompt caching reuses context that repeats between calls, instead of paying full price for it each time.
+- **Route** — Multi-model routing matches each task to a fitting model, so large models are saved for work that needs them.
+- **Host** — Routine tasks go to a model hosted on rented GPUs.
+- **Limit** — Per-user quotas inside the organization stop one person's usage from spiking the cost.
+
 ## Selected work
 
 <p>
@@ -82,7 +113,7 @@ Open to GenAI architecture reviews, consulting, and open-source collaboration.
 [Walk the whole city in 3D](https://jthiruveedula.github.io/journey/)
 
 - **Mid-2026 to now** · **UnitedHealth Group** · Forward Deployed AI Architect
-- **2025–26** · **John Wiley & Sons** · Forward Deployed AI Architect<br>RAG over 50M+ documents. Internal PDFs and SharePoint files are converted to text and loaded into vector databases; vector search finds the top passages, and an LLM turns them into grounded, cited answers and summaries. Knowledge assistants help customer care teams answer queries faster and route them to AI; research agents help internal business teams make better-informed decisions.
+- **2025–26** · **John Wiley & Sons** · Forward Deployed AI Architect<br>RAG over 50M+ documents, with grounded, cited answers. Knowledge assistants help customer care teams answer queries faster and route them to AI; research agents help internal business teams make better-informed decisions.
 - **2024–25** · **Definity** · Forward Deployed Data Architect<br>Four-month mainframe migration to BigQuery and GCP: GenAI translation of COBOL to BigQuery + PySpark across 12 workstreams, with a semantic-fidelity eval harness.
 - **2024** · **NRG Energy** · Forward Deployed Data Architect<br>Directed AWS → GCP Databricks migration.
 - **2022–24** · **HCA Healthcare** · Lead Data Engineer<br>GenAI accelerators that shortened delivery timelines; 500 TB HIPAA migration to GCP.
