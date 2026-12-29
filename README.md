@@ -82,7 +82,7 @@ Open to GenAI architecture reviews, consulting, and open-source collaboration.
 [Walk the whole city in 3D](https://jthiruveedula.github.io/journey/)
 
 - **Mid-2026 to now** · **UnitedHealth Group** · Forward Deployed AI Architect
-- **2025–26** · **John Wiley & Sons** · Forward Deployed AI Architect<br>RAG over 50M+ documents with grounded, cited answers; multi-turn support agent; patterns adopted by 3 programs.
+- **2025–26** · **John Wiley & Sons** · Forward Deployed AI Architect<br>RAG over 50M+ documents with grounded, cited answers; multi-turn support agent; patterns reused across research and knowledge assistants.
 - **2024–25** · **Definity** · Forward Deployed Data Architect<br>Four-month mainframe migration to BigQuery and GCP: GenAI translation of COBOL to BigQuery + PySpark across 12 workstreams, with a semantic-fidelity eval harness.
 - **2024** · **NRG Energy** · Forward Deployed Data Architect<br>Directed AWS → GCP Databricks migration.
 - **2022–24** · **HCA Healthcare** · Lead Data Engineer<br>GenAI accelerators that shortened delivery timelines; 500 TB HIPAA migration to GCP.
