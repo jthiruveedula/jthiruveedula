@@ -150,7 +150,7 @@ A demo answer is the easy part. These are the pieces around the model that let a
   <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/terrain-narrow-dark.svg">
   <source media="(max-width: 767px)" srcset="assets/terrain-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/terrain-dark.svg">
-  <img src="assets/terrain-light.svg" width="100%" alt="My last year on GitHub as a mountain range: 2,651 contributions, 1,734 on weekdays and 917 at the weekend. So far the week of 27 Dec has 101; the busiest week, from 12 Jul 2026, had 277.">
+  <img src="assets/terrain-light.svg" width="100%" alt="My last year on GitHub as a mountain range: 2,665 contributions, 1,748 on weekdays and 917 at the weekend. So far the week of 27 Dec has 115; the busiest week, from 12 Jul 2026, had 277.">
 </picture>
 
 <br>
