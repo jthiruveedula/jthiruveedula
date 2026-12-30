@@ -16,10 +16,8 @@ FONTS = json.loads((ROOT / "studio/fonts/barlow.json").read_text(encoding="utf-8
 
 # bg matches GitHub's own canvas, so sheets sit on the page without a visible box.
 THEMES = {
-    "light": dict(bg="#ffffff", ink="#1c2733", mid="#566370", line="#9aa6b2",
-                  faint="#dde3e9", fill="#f3f6f8", accent="#a85a00", accent_fill="#f2a33a"),
-    "dark": dict(bg="#0d1117", ink="#e8edf2", mid="#9aa7b4", line="#566473",
-                 faint="#222b35", fill="#141b23", accent="#f0a848", accent_fill="#f0a848"),
+    "light": dict(bg="#ffffff", ink="#1c2733", mid="#566370"),
+    "dark": dict(bg="#0d1117", ink="#e8edf2", mid="#9aa7b4"),
 }
 # Scene colors, shared by every drawing: a pale, quiet day in light mode and a slate night in
 # dark mode. Most of a scene is neutral, with teal in support and coral as a small accent.
