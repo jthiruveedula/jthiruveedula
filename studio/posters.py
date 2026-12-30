@@ -191,7 +191,7 @@ def agentkit(s):
         s.add(path(c, f"M{start} 184C{start} 214 {x} 184 {x} 214", stroke="teal", width=5))
     s.add("</g>")
     wood = "wall" if not is_night(s) else "plum"
-    for i, x in enumerate(benches):
+    for x in benches:
         s.add(rect(c, x - 62, 234, 124, 15, wood, 4),
               rect(c, x - 54, 249, 12, 24, "night"), rect(c, x + 42, 249, 12, 24, "night"))
     for i, x in enumerate(benches):
@@ -743,7 +743,7 @@ def draw(slug, theme, layout="narrow"):
 
 
 def save(sheet):
-    """The kit's save() names narrow files "-narrow"; posters have one layout."""
+    """Unlike the kit's save(), narrow files get no suffix; a banner's sheet name already ends in "-wide"."""
     out = OUT / f"{sheet.name}-{sheet.theme}.svg"
     out.write_text(sheet.render(), encoding="utf-8")
     return out

@@ -1,4 +1,4 @@
-"""The career as one city panorama: five employers, one quiet family of buildings.
+"""The career as one city panorama: five eras, one quiet family of buildings.
 
 Each building is drawn in its own coordinates (x to the right, y negative going up,
 ground at y = 0) so the wide street and the narrow climb share the same drawings.
@@ -600,7 +600,7 @@ def climb_wash(s, name, top, height):
     wash(s, f"sky-{name}", ((0, upper, 1), (1, lower, 1)), 0, top, 600, height)
 
 
-def climb_weather(s, name, top, ground):
+def climb_weather(s, name, top):
     dark = s.theme == "dark"
     if name == "spire":
         if dark:
@@ -637,7 +637,7 @@ def climb_storey(s, era, top, last):
     name = era[0]
     ground = top + STOREY[name]
     climb_wash(s, name, top, STOREY[name])
-    climb_weather(s, name, top, ground)
+    climb_weather(s, name, top)
     halo(s, name, CLIMB_LEFT[name] + MIDDLE[name] * CLIMB[name], ground, HEIGHTS[name] * CLIMB[name], 130)
     skyline(s, 300, 600, ground, len(name) + 2, 18, 58)
     climb_earth(s, name, ground, last)
@@ -660,12 +660,11 @@ def draw_narrow(theme):
     s = new_sheet(theme, "narrow", height)
     color = "cream" if theme == "dark" else "night"
     accent = KEY if theme == "dark" else dict(KEY, bridge="strata2")
-    top, grounds, tops = 0, [], []
+    top, grounds = 0, []
     for i, era in enumerate(ERAS[::-1]):
         grounds.append(climb_storey(s, era, top, i == len(ERAS) - 1))
-        tops.append(top)
         top = grounds[-1] + EARTH
-    grounds, tops = grounds[::-1], tops[::-1]
+    grounds = grounds[::-1]
     end = CLIMB_LEFT["spire"] + SPIRE_X * CLIMB["spire"]
     crown = grounds[-1] - TIP * CLIMB["spire"]
     points = serpentine(grounds, DEPTH * .95, end, crown)
@@ -677,7 +676,7 @@ def draw_narrow(theme):
         arrivals[name] = total[2 * i] + abs(centre - points[2 * i][0])
     motion(s, points, arrivals, climb=10, period=7.6)
     data_main(s, points, 16)
-    for era, ground, top in zip(ERAS, grounds, tops):
+    for era, ground in zip(ERAS, grounds):
         extra = 31 * len(era[2]) + 27 * era[3].count("\n")
         y = ground - 92 - extra if era[0] != "spire" else ground - 232
         on = NIGHTS[era[0]][0] if theme == "dark" else "sky_mid"

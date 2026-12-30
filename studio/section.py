@@ -383,7 +383,7 @@ def street(pen, ground):
 def band(pen, top, colour, seed):
     """One bed of rock: a wavy top edge, filled to the foot of the sheet."""
     rng = random.Random(seed)
-    w, step = pen.s.w, pen.s.w / 8
+    step = pen.s.w / 8
     d = f"M0 {top}"
     for i in range(8):
         d += f"Q{i * step + step / 2:g} {top + rng.randrange(-11, 12)} {(i + 1) * step:g} {top + rng.randrange(-4, 5)}"
@@ -608,7 +608,7 @@ def dimension(pen, y, size):
 
 def wide(pen):
     spec = LAYOUTS["wide"]
-    ground, x0, k = spec["ground"], spec["x0"], spec["k"]
+    ground = spec["ground"]
     sky(pen, ground)
     heavens(pen, 850, 270, 232, ((60, 300, 1.0), (430, 66, .8), (640, 120, .55)), 330)
     city(pen, ground, (60, 140), (26, 82))

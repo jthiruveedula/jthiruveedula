@@ -59,7 +59,7 @@ SAMPLES = 6  # points taken along each week of ridge
 TRAIL = 140  # lit tail behind the light, in thousandths of the ridge
 LIGHT = {"wide": dict(core=11, halo=19, trail=7), "narrow": dict(core=9, halo=17, trail=6)}
 
-# top and datum bound the plot; meadow, lake and bank are where the foreground bands start.
+# top and datum bound the plot. Below datum come the meadow, then the lake, then the near bank.
 LAYOUTS = {
     "wide": dict(height=560, left=62, right=926, top=172, datum=450, small=17, total=40,
                  lake=506, bank=540, sun=(792, 56, 26)),
