@@ -45,7 +45,7 @@ def check_svg(path):
 
 def check_readme(path):
     text = path.read_text(encoding="utf-8")
-    refs = re.findall(r'(?:src|srcset|href)="([^"]+)"', text) + re.findall(r"\]\(([^)\s]+)\)", text)
+    refs = re.findall(r"""(?:src|srcset|href)=["']([^"']+)["']""", text) + re.findall(r"""\]\(([^)\s]+)(?:\s+"[^"]*")?\)""", text)
     for ref in refs:
         if ref.startswith("http://"):
             yield f"uses plain http: {ref}"
@@ -65,7 +65,10 @@ def check_readme(path):
         order = ["reduced-motion" not in media for media, _ in sources]
         if order != sorted(order):  # a browser takes the first source that matches
             yield f"lists a moving source before a still one: {sources[0][1]}"
-    images = re.findall(r'<(?:img|source)\b[^>]*?\bsrc(?:set)?="((?:https?:)?//[^"]+)"', text)
+    outside = re.sub(r"<picture\b.*?</picture>", "", text, flags=re.S)
+    for ref in re.findall(r'<img\b[^>]*?\ssrc="(assets/[^"#]+\.svg)"', outside):
+        yield f"shows a moving drawing with no <picture> for reduced motion: {ref}"
+    images = re.findall(r"""<(?:img|source)\b[^>]*?\ssrc(?:set)?=["']?((?:https?:)?//[^"'\s>]+)""", text, re.I)
     images += re.findall(r"!\[[^\]]*\]\(((?:https?:)?//[^)\s]+)", text)
     for ref in images:
         yield f"loads an image from another site: {ref}"
