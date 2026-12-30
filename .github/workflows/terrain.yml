@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  actions: write # starts the Check workflow
+  statuses: write # records its result
 
 concurrency:
   group: contribution-terrain
@@ -14,8 +16,9 @@ concurrency:
 
 jobs:
   draw:
+    if: github.ref == 'refs/heads/main' # a manual run elsewhere must not publish that branch
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -28,7 +31,11 @@ jobs:
       - name: Check the drawing
         run: python3 -B studio/check.py
 
-      - name: Commit if the drawing changed
+      # main only accepts commits that passed Check, so test on a side branch first.
+      - name: Test the new drawing, then put it live
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: redraw/terrain
         run: |
           git add -- 'assets/terrain*.svg' README.md
           if git diff --cached --quiet; then
@@ -39,4 +46,20 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: redraw contribution terrain"
           git pull --rebase
-          git push
+          sha=$(git rev-parse HEAD)
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          trap 'git push origin --delete "$BRANCH"' EXIT
+          gh workflow run check.yml --ref "$BRANCH"
+          run=
+          for _ in $(seq 1 30); do
+            run=$(gh run list --workflow check.yml --commit "$sha" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run" ] && break
+            sleep 2
+          done
+          [ -n "$run" ] || { echo "Check did not start."; exit 1; }
+          gh run watch "$run" --exit-status --interval 5
+          # main's rule ignores runs started this way, so record the pass on the tested commit.
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$sha" -f state=success -f context=check \
+            -f description="Passed in run $run" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" --silent
+          git push origin "$sha:refs/heads/main"
+          gh workflow run check.yml --ref main # tags the new version

@@ -4,13 +4,14 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch: # the nightly redraw starts this: on its own branch, then on main
 
 permissions:
   contents: read
 
 concurrency:
   group: check-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }} # never cut off a release
 
 jobs:
   check:
@@ -35,3 +36,47 @@ jobs:
 
       - name: README and drawings are sound
         run: python3 -B studio/check.py
+
+  # Whatever reaches main is live on the profile, so give each tested commit a version.
+  release:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Tag this version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "$(git tag --contains HEAD --list 'v*')" ]; then
+            echo "Already tagged."
+            exit 0
+          fi
+          last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -z "$last" ]; then
+            next=v1.0.0
+          else
+            IFS=. read -r major minor patch <<< "${last#v}"
+            subjects=$(git log --format=%s "$last..HEAD")
+            if grep -qE '^[a-z]+(\([^)]*\))?!:' <<< "$subjects"; then
+              next=v$((major + 1)).0.0
+            elif grep -qE '^feat(\([^)]*\))?:' <<< "$subjects"; then
+              next=v$major.$((minor + 1)).0
+            else
+              next=v$major.$minor.$((patch + 1))
+            fi
+          fi
+          if ! git log --format=%s "${last:+$last..}HEAD" | grep -vxF "chore: redraw contribution terrain" >/dev/null; then
+            # A nightly redraw gets a tag only, so the releases page stays readable.
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$next" -f sha="$GITHUB_SHA" --silent
+          else
+            gh release create "$next" --target "$GITHUB_SHA" --title "$next" --generate-notes
+          fi
+          echo "Tagged $next"
