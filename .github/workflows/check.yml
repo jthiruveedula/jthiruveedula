@@ -28,6 +28,10 @@ jobs:
           done
           git add -N assets
           git diff --exit-code --stat -- assets
+          # The nightly drawing needs live data, so prove its code still runs on made-up data.
+          for shape in dense spiky sparse zero; do
+            python3 -B studio/terrain.py --sample "$RUNNER_TEMP/$shape" --shape "$shape"
+          done
 
       - name: README and drawings are sound
         run: python3 -B studio/check.py
